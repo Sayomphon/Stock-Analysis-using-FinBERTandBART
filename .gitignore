@@ -1,0 +1,34 @@
+# ---- Secrets ----
+.env
+.env.*
+!.env.example
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# ---- Tests / coverage ----
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# ---- Demo / generated artefacts ----
+demo_preview.html
+*.html.bak
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# ---- IDE ----
+.vscode/
+.idea/
+*.swp
+*.swo
