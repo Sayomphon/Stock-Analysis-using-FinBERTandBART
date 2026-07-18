@@ -6,13 +6,14 @@ no GPU, no API keys, no internet required.
 The ``patch_external`` fixture is auto-applied (``autouse=True``) to every
 test in this directory. It replaces:
 
-* ``src.apis.get_stock_data``   → returns a deterministic intraday DataFrame
-* ``src.apis.get_daily_data``   → returns a deterministic daily DataFrame
+* ``src.apis.get_stock_data``   → returns deterministic yfinance-like intraday data
+* ``src.apis.get_daily_data``   → returns deterministic yfinance-like daily data
 * ``src.apis.get_latest_news``  → returns a fixed list of 8 fake articles
 * ``src.backtest._fetch_daily`` → returns the same daily DataFrame
-* ``src.stages.generate_json``  → fake Gemma JSON output
-* ``src.agents.generate``       → fake Gemma text output (Bull / Bear)
-* ``src.agents.generate_json``  → fake Gemma JSON output (Judge)
+* ``src.llm.generate*``         → fake LLM output (dispatcher level)
+* ``src.stages.generate_json``  → fake LLM JSON output
+* ``src.agents.generate``       → fake LLM text output (Bull / Bear)
+* ``src.agents.generate_json``  → fake LLM JSON output (Judge)
 
 It also injects fake API keys into ``config.settings`` so the
 ``analyze`` / ``backtest`` entry points don't bail out.
@@ -181,18 +182,17 @@ def patch_external(monkeypatch, mock_intraday_df, mock_daily_df, mock_articles):
     # Settings — supply fake keys so analyze() / backtest() don't bail out
     from config import settings
 
-    monkeypatch.setattr(settings.api, "alpha_vantage_key", "FAKE_AV_KEY")
     monkeypatch.setattr(settings.api, "news_api_key", "FAKE_NEWS_KEY")
     monkeypatch.setattr(settings.api, "hf_token", "FAKE_HF_TOKEN")
 
-    # External APIs
+    # External data providers
     monkeypatch.setattr(
         "src.apis.get_stock_data",
-        lambda key, sym, interval="1min", outputsize=None: mock_intraday_df.copy(),
+        lambda sym, interval=None, period=None: mock_intraday_df.copy(),
     )
     monkeypatch.setattr(
         "src.apis.get_daily_data",
-        lambda key, sym, outputsize=None: mock_daily_df.copy(),
+        lambda sym, period=None: mock_daily_df.copy(),
     )
     monkeypatch.setattr(
         "src.apis.get_latest_news",
@@ -202,10 +202,10 @@ def patch_external(monkeypatch, mock_intraday_df, mock_daily_df, mock_articles):
     # suite historically patched it directly — keep both paths working.
     monkeypatch.setattr(
         "src.backtest._fetch_daily",
-        lambda sym, key: mock_daily_df.copy(),
+        lambda sym: mock_daily_df.copy(),
     )
 
-    # Gemma — never load the real model
+    # LLM — never invoke a real backend (no GPU, no Ollama server, no network)
     def _fake_generate(prompt: str, max_new_tokens: int = 512) -> str:
         p = prompt.lower()
         if "bullish equity analyst" in p:
@@ -227,8 +227,8 @@ def patch_external(monkeypatch, mock_intraday_df, mock_daily_df, mock_articles):
             return dict(_MOCK_SYNTHESIS)
         return {}
 
-    monkeypatch.setattr("src.gemma.generate", _fake_generate)
-    monkeypatch.setattr("src.gemma.generate_json", _fake_generate_json)
+    monkeypatch.setattr("src.llm.generate", _fake_generate)
+    monkeypatch.setattr("src.llm.generate_json", _fake_generate_json)
     monkeypatch.setattr("src.agents.generate", _fake_generate)
     monkeypatch.setattr("src.agents.generate_json", _fake_generate_json)
     monkeypatch.setattr("src.stages.generate_json", _fake_generate_json)

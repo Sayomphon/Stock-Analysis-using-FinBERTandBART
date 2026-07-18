@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from src.gemma import generate, generate_json
+from src.llm import generate, generate_json
 
 
 # --------------------------------------------------------- helpers -----

@@ -85,11 +85,10 @@ def test_render_news_table_has_one_line_per_news():
 
 
 # ───────────────────────────────────── failure modes ───────────────
-def test_analyze_without_api_keys_raises(monkeypatch):
+def test_analyze_without_news_api_key_raises(monkeypatch):
     from config import settings
 
-    monkeypatch.setattr(settings.api, "alpha_vantage_key", "")
     monkeypatch.setattr(settings.api, "news_api_key", "")
 
-    with pytest.raises(RuntimeError, match="Missing API keys"):
+    with pytest.raises(RuntimeError, match="Missing API key"):
         analyze("AAPL", horizon="1w")
