@@ -1,11 +1,12 @@
 # Stock Analysis — Gemma 4 Edition
 
 Refactored from the original FinBERT + BART notebook into a small Python
-package that runs entirely on a single Google Colab GPU using **Gemma 4 with
-4-bit (NF4) quantization**, multi-agent Bull-vs-Bear reasoning, and a
-backtest that uses the *same* deterministic signal as the live pipeline.
+package that runs **Gemma 4** through either HuggingFace Transformers on a
+single Google Colab GPU or a local Ollama server, with multi-agent Bull-vs-Bear
+reasoning and a backtest that uses the *same* deterministic signal as the live
+pipeline.
 
-> **Status:** Phase 1 complete · 65 tests passing in ~1.3 s · all Critical
+> **Status:** Phase 1 complete · 84 tests passing · all Critical
 > and Major review findings resolved (see [CODE_REVIEW.md](CODE_REVIEW.md)).
 
 ---
@@ -18,7 +19,7 @@ backtest that uses the *same* deterministic signal as the live pipeline.
 | ⏮️ **Backtesting framework** | `src/backtest.py` | Replays the pipeline over the past ~21 trading days and reports hit rate / Sharpe / max drawdown — you can finally *measure* the system. |
 | 🌐 **Gradio web UI** | `webapp.py` | One command (`python webapp.py`) → public `*.gradio.live` link valid 72 h. Tabs for live analysis + backtesting. |
 | ⚖️ **Deterministic aggregation** | `src/preprocessing.py` | A single `aggregate_polarity()` function is used by *both* live and backtest paths so the two are numerically consistent. |
-| 🧪 **Mock-based integration tests** | `tests/` | 65 tests, no GPU / no API keys required — runs offline in <2 s. |
+| 🧪 **Mock-based integration tests** | `tests/` | 84 tests, no GPU / Ollama server / API keys required — runs offline. |
 
 ---
 
@@ -27,11 +28,11 @@ backtest that uses the *same* deterministic signal as the live pipeline.
 ```
 INPUT (symbol, horizon)
    │
-   ├─► Stage 1  Data collection         (Alpha Vantage daily + intraday + News API)
+   ├─► Stage 1  Data collection         (yfinance daily + intraday + News API)
    ├─► Stage 2  Pre-processing          (clean • TF-IDF dedup • time-decay
    │                                     • price features on DAILY series:
    │                                     SMA/EMA/RSI/ATR/pct_1d/pct_5d/pct_30d)
-   ├─► Stage 3  Per-news scoring        (Gemma 4 → JSON list, index-aligned)
+   ├─► Stage 3  Per-news scoring        (Gemma 4 → "scores" array, index-aligned)
    ├─►          Aggregation             (preprocessing.aggregate_polarity
    │                                     — single source of truth)
    ├─► Stage 4  Synthesis & advice
@@ -42,8 +43,18 @@ INPUT (symbol, horizon)
    └─► Stage 5  Presentation            (stdout • Plotly • Gradio)
 ```
 
-The same Gemma instance is reused across every stage (loaded once via
-`functools.lru_cache`), so the cost is one model load per Python session.
+Every stage talks to the LLM through one small abstraction layer
+(`src/llm/`), so the engine is a config switch — **no pipeline or UI code
+changes**:
+
+* `LLM_BACKEND=hf` — a local open-weight model (Gemma 4 / Phi-4 / Qwen / …)
+  via HuggingFace transformers, 4-bit, single GPU. Loaded once per session
+  via `functools.lru_cache`.
+* `LLM_BACKEND=ollama` — a local model served by Ollama and called through
+  `http://localhost:11434/api/chat`. The Ollama daemon owns model loading and
+  quantization, so the Python process does not import PyTorch.
+
+See [LLM backends](#llm-backends-hugging-face-vs-ollama) below.
 
 ---
 
@@ -63,19 +74,25 @@ The same Gemma instance is reused across every stage (loaded once via
 ├── README.md                ← this file
 ├── CODE_REVIEW.md           ← Phase 1 review (all Critical/Major resolved)
 ├── src/
-│   ├── apis.py              ← Stage 1: Alpha Vantage (daily + intraday) + News API
+│   ├── apis.py              ← Stage 1: yfinance (daily + intraday) + News API
 │   ├── preprocessing.py     ← Stage 2: cleaning, dedup, time-decay, features,
 │   │                          aggregate_polarity, stance_from_polarity
-│   ├── gemma.py             ← Gemma 4 loader (4-bit, eager attn) + generate_json
+│   ├── llm/                 ← LLM abstraction (pluggable backends)
+│   │   ├── __init__.py      ←   generate / generate_json dispatcher + JSON repair
+│   │   ├── hf_local.py      ←   local model (Gemma/Phi/Qwen, 4-bit) loader
+│   │   └── ollama_local.py  ←   local Ollama REST API adapter
 │   ├── stages.py            ← Stage 3 + (alt) single-call Stage 4
 │   ├── agents.py            ← (default) Bull / Bear / Judge debate
 │   ├── backtest.py          ← Replays the pipeline on past data
 │   ├── pipeline.py          ← Orchestrator → AnalysisResult
 │   └── display.py           ← Text / Plotly / ipywidgets renderers
 └── tests/
-    ├── conftest.py          ← Mocks for Alpha Vantage + NewsAPI + Gemma
+    ├── conftest.py          ← Mocks for yfinance + NewsAPI + LLM
+    ├── test_apis.py         ← yfinance schema normalisation + wrapper contracts
     ├── test_preprocessing.py
-    ├── test_gemma.py
+    ├── test_llm.py          ← JSON extractor + generate_json retry
+    ├── test_ollama_backend.py ← Ollama HTTP adapter + dispatcher
+    ├── test_stages.py         ← structured score contract + title restoration
     ├── test_pipeline.py
     ├── test_backtest.py
     └── test_webapp.py
@@ -96,10 +113,13 @@ The same Gemma instance is reused across every stage (loaded once via
    cp .env.example .env
    ```
    Fill in:
-   * `ALPHA_VANTAGE_KEY`
    * `NEWS_API_KEY`
-   * `HF_TOKEN` *(also accept the Gemma licence on Hugging Face)*
-   * `GEMMA_MODEL_ID` *(optional override, e.g. `google/gemma-4-4b-it`)*
+   * `LLM_BACKEND` *(`hf` for Transformers on a CUDA GPU, `ollama` for a local
+     Ollama server — see [LLM backends](#llm-backends-hugging-face-vs-ollama))*
+   * `HF_TOKEN` *(when `LLM_BACKEND=hf`; also accept the model licence on
+     Hugging Face for gated models like Gemma)*
+   * `MODEL_ID` *(optional override, e.g. `google/gemma-4-4b-it`,
+     `microsoft/phi-4`)*
    * `GEMMA_ATTN_IMPL` *(optional, default `eager`)*
 
 ---
@@ -180,6 +200,64 @@ python demo_ui.py AAPL          # opens demo_preview.html in your browser
 
 ---
 
+## LLM backends (Hugging Face vs Ollama)
+
+The pipeline is engine-agnostic. Pick the backend with `LLM_BACKEND`; the CLI,
+Gradio UI, Plotly charts, and backtest all behave identically either way —
+only the reasoning quality and where it runs change.
+
+### `LLM_BACKEND=hf` — local open-weight model (default)
+
+Runs any instruction-tuned causal LM with a chat template on a single GPU
+(4-bit). Set the repo with `MODEL_ID`:
+
+```bash
+LLM_BACKEND=hf MODEL_ID=google/gemma-4-12b-it python main.py analyze AAPL
+LLM_BACKEND=hf MODEL_ID=microsoft/phi-4        python main.py analyze AAPL
+```
+
+Needs `HF_TOKEN` for gated models (e.g. Gemma) and a CUDA GPU (Colab T4/L4/A100).
+`GEMMA_MODEL_ID` is still honoured as a fallback for `MODEL_ID`.
+
+### `LLM_BACKEND=ollama` — local Ollama server
+
+Calls Ollama's non-streaming `/api/chat` endpoint. Ollama owns model loading,
+quantization, and device placement; the Python application only sends prompts
+over HTTP. `requests` is already included in `requirements.txt`, so no extra
+Python SDK is needed.
+
+```bash
+# Recommended local setup (Python 3.10+):
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-ollama.txt
+
+# Start the Ollama app or daemon, then download the model once.
+ollama serve
+ollama pull gemma4:12b
+
+LLM_BACKEND=ollama OLLAMA_MODEL=gemma4:12b \
+  python main.py analyze AAPL
+```
+
+Available settings:
+
+* `OLLAMA_BASE_URL` — default `http://localhost:11434`
+* `OLLAMA_MODEL` — default `gemma4:12b`
+* `OLLAMA_TIMEOUT` — default `600` seconds
+* `OLLAMA_NUM_CTX` — default `8192`; larger values consume more memory
+* `OLLAMA_KEEP_ALIVE` — default `10m`
+* `OLLAMA_THINK` — default `false`; enable only after measuring quality/latency
+
+**Caveats**
+* Keep Ollama bound to localhost unless the remote endpoint is protected by
+  appropriate network controls and authentication.
+* Stop a resident Ollama model before loading a large HuggingFace model on the
+  same machine if RAM/VRAM is constrained: `ollama stop gemma4:12b`.
+* Keep a backtest run on **one** backend so its metrics stay comparable.
+
+---
+
 ## Tests
 
 ```bash
@@ -195,9 +273,9 @@ pytest -k "aggregate_polarity"
 ```
 
 The suite uses `monkeypatch` fixtures (`autouse=True` in
-[tests/conftest.py](tests/conftest.py)) to stub the Alpha Vantage API,
-News API, and the Gemma model — every test runs **offline** with no GPU and
-no API keys.
+[tests/conftest.py](tests/conftest.py)) to stub yfinance, News API, and both
+LLM backends — every test runs **offline** with no GPU, Ollama server, or API
+keys.
 
 ---
 
@@ -235,28 +313,31 @@ All thresholds, weights, and window sizes are exposed in
 | `time_decay_half_life_days` | 3.5 | sentiment half-life |
 | `news_top_k` | 10 | max news fed to Gemma |
 | `news_dedup_threshold` | 0.85 | TF-IDF cosine for dedup |
-| `intraday_outputsize` | `"compact"` | 100 vs 11 700 bars |
-| `daily_outputsize` | `"compact"` | 100 daily bars |
+| `yfinance_daily_period` | `"6mo"` | daily OHLCV window for features/backtest |
+| `yfinance_intraday_period` | `"5d"` | recent intraday history window |
+| `yfinance_intraday_interval` | `"5m"` | intraday candle interval |
 | `min_rsi_samples` | 15 | strict RSI window |
 | `max_backtest_days` | 22 | News API free-tier safe cap |
 
 ---
 
-## VRAM expectations (4-bit NF4)
+## VRAM expectations (`LLM_BACKEND=hf`, 4-bit NF4)
 
-| Gemma 4 size | ≈ VRAM | Fits on Colab |
-|--------------|--------|---------------|
-| 4B           | 2.5 GB | T4 ✅ |
-| 12B (default)| 7 GB   | T4 ✅ |
-| 27B          | 15 GB  | A100 ✅ (L4 marginal) |
+| Model | ≈ VRAM | Fits on Colab |
+|-------|--------|---------------|
+| Gemma 4 · 4B           | 2.5 GB | T4 ✅ |
+| Gemma 4 · 12B (default)| 7 GB   | T4 ✅ |
+| Gemma 4 · 27B          | 15 GB  | A100 ✅ (L4 marginal) |
+| Phi-4 · 14B            | 9 GB   | T4 ✅ |
 
 Override the default via env var:
 ```bash
-export GEMMA_MODEL_ID=google/gemma-4-4b-it
+export MODEL_ID=google/gemma-4-4b-it     # or microsoft/phi-4, Qwen/Qwen2.5-14B-Instruct, ...
 ```
 
-> ⚠️ Verify the exact Hugging Face id for Gemma 4 on the model card and
-> update `GEMMA_MODEL_ID` (or `config.py`) accordingly.
+> ⚠️ Verify the exact Hugging Face id on the model card and update `MODEL_ID`
+> (or `config.py`) accordingly. For Ollama, use its model tag instead, for
+> example `OLLAMA_MODEL=gemma4:12b`.
 
 ---
 

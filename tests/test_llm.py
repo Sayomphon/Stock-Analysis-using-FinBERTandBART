@@ -1,10 +1,10 @@
-"""Unit tests for ``src/gemma.py`` — JSON extractor and the retry path
-of :func:`generate_json`."""
+"""Unit tests for ``src/llm`` — JSON extractor and the retry path
+of :func:`generate_json` (backend-agnostic dispatcher)."""
 from __future__ import annotations
 
 import pytest
 
-from src.gemma import _extract_json, generate_json
+from src.llm import _extract_json, generate_json
 
 
 # ───────────────────────────────────────── _extract_json ───────────
@@ -44,7 +44,7 @@ def test_extract_json_raises_when_no_json():
 
 # ───────────────────────────────────────── generate_json retry ─────
 def test_generate_json_succeeds_on_first_try(monkeypatch):
-    monkeypatch.setattr("src.gemma.generate", lambda p, max_new_tokens=1024: '{"ok": true}')
+    monkeypatch.setattr("src.llm.generate", lambda p, max_new_tokens=1024: '{"ok": true}')
     out = generate_json("anything")
     assert out == {"ok": True}
 
@@ -59,7 +59,7 @@ def test_generate_json_retries_then_succeeds(monkeypatch):
             return "I'm not going to give you JSON, sorry"
         return '{"stance": "HOLD"}'
 
-    monkeypatch.setattr("src.gemma.generate", fake_generate)
+    monkeypatch.setattr("src.llm.generate", fake_generate)
     out = generate_json("anything")
     assert calls["n"] == 2
     assert out == {"stance": "HOLD"}
@@ -67,7 +67,7 @@ def test_generate_json_retries_then_succeeds(monkeypatch):
 
 def test_generate_json_gives_up_after_two_attempts(monkeypatch):
     monkeypatch.setattr(
-        "src.gemma.generate", lambda p, max_new_tokens=1024: "still no json"
+        "src.llm.generate", lambda p, max_new_tokens=1024: "still no json"
     )
     with pytest.raises(ValueError, match="Failed to parse JSON"):
         generate_json("anything")

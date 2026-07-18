@@ -8,6 +8,8 @@ sentencepiece>=0.2.0
 
 # --- Data + APIs ---
 requests>=2.31.0
+# 1.1.0 fixes Python 3.9 compatibility and uses an Apple-Silicon curl_cffi wheel.
+yfinance==1.1.0
 pandas>=2.0.0
 numpy>=1.24.0
 
@@ -17,7 +19,8 @@ scikit-learn>=1.3.0
 # --- Display ---
 plotly>=5.20.0
 ipywidgets>=8.0.0
-gradio>=5.0.0
+# webapp.py uses the Gradio 5 Blocks/queue API.
+gradio>=5.0.0,<6.0.0
 
 # --- Config ---
 python-dotenv>=1.0.0

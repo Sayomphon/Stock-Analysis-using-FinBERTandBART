@@ -1,0 +1,19 @@
+# Lightweight local runtime for the Ollama backend.
+# Use Python 3.10+ and install with:
+#   python -m pip install -r requirements-ollama.txt
+
+# Data + APIs
+requests>=2.31.0
+yfinance==1.1.0
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Pre-processing
+scikit-learn>=1.3.0
+
+# UI + charts
+plotly>=5.20.0
+gradio>=5.0.0,<6.0.0
+
+# Config
+python-dotenv>=1.0.0

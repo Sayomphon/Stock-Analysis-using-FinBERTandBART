@@ -22,6 +22,7 @@ htmlcov/
 # ---- Demo / generated artefacts ----
 demo_preview.html
 *.html.bak
+.gradio/
 
 # ---- OS ----
 .DS_Store

@@ -102,10 +102,8 @@ def backtest(
 ) -> BacktestResult:
     """Run a backtest on ``symbol`` for the most recent ``backtest_days`` days."""
     s = settings
-    if not s.api.alpha_vantage_key or not s.api.news_api_key:
-        raise RuntimeError(
-            "Missing API keys. Set ALPHA_VANTAGE_KEY and NEWS_API_KEY in `.env`."
-        )
+    if not s.api.news_api_key:
+        raise RuntimeError("Missing API key. Set NEWS_API_KEY in `.env`.")
 
     # Cap to NewsAPI free-tier safe range
     max_bt = s.pipeline.max_backtest_days
@@ -118,7 +116,7 @@ def backtest(
 
     # 1. Daily prices --------------------------------------------------
     print(f"📥 [1/4] Fetching daily prices for {symbol} ...")
-    daily_df = _fetch_daily(symbol, s.api.alpha_vantage_key)
+    daily_df = _fetch_daily(symbol)
     if len(daily_df) < backtest_days + 2:
         raise RuntimeError(
             f"Need at least {backtest_days + 2} days of price history, got {len(daily_df)}"
@@ -215,8 +213,8 @@ def backtest(
 
 
 # ----------------------------------------------------- helpers -------
-def _fetch_daily(symbol: str, api_key: str) -> pd.DataFrame:
+def _fetch_daily(symbol: str) -> pd.DataFrame:
     """Thin wrapper around :func:`apis.get_daily_data` (kept for back-compat
     with the test suite that patches ``src.backtest._fetch_daily``).
     """
-    return apis.get_daily_data(api_key, symbol)
+    return apis.get_daily_data(symbol)

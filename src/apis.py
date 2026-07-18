@@ -1,12 +1,13 @@
-"""Stage 1 — External API wrappers (Alpha Vantage + News API).
+"""Stage 1 — market-price and news data wrappers.
 
-Provides three public functions:
+Price history is downloaded from Yahoo Finance through ``yfinance``; no price
+API key is required. News continues to use NewsAPI.
 
-* :func:`get_stock_data`  — intraday OHLCV (1-min default), capped at
-  ``outputsize=compact`` by default to avoid 11k-bar payloads.
-* :func:`get_daily_data`  — daily OHLCV used by the technical indicators
-  (so labels like ``pct_1d`` / ``rsi14`` / ``sma20`` actually mean *days*).
-* :func:`get_latest_news` — News API ``/everything`` endpoint.
+Public functions
+----------------
+* :func:`get_stock_data`  — intraday OHLCV for live price/chart features.
+* :func:`get_daily_data`  — daily OHLCV for indicators and backtesting.
+* :func:`get_latest_news` — NewsAPI ``/everything`` endpoint.
 """
 from __future__ import annotations
 
@@ -19,86 +20,132 @@ import requests
 from config import settings
 
 
+_YFINANCE_INTERVAL_ALIASES = {
+    "1min": "1m",
+    "5min": "5m",
+    "15min": "15m",
+    "30min": "30m",
+    "60min": "60m",
+}
+_OHLCV_COLUMNS = ("open", "high", "low", "close", "volume")
+
+
+def _download_yfinance(
+    symbol: str,
+    *,
+    period: str,
+    interval: str,
+) -> pd.DataFrame:
+    """Download one symbol while keeping the optional dependency isolated."""
+    try:
+        import yfinance as yf
+    except ImportError as err:  # pragma: no cover - depends on local environment
+        raise RuntimeError(
+            "yfinance is not installed. Run `python3 -m pip install -r "
+            "requirements.txt`."
+        ) from err
+
+    try:
+        return yf.download(
+            tickers=symbol,
+            period=period,
+            interval=interval,
+            auto_adjust=False,
+            actions=False,
+            progress=False,
+            threads=False,
+            timeout=settings.pipeline.yfinance_timeout_seconds,
+        )
+    except Exception as err:
+        raise RuntimeError(
+            f"Yahoo Finance download failed for {symbol} "
+            f"(period={period}, interval={interval}): {err}"
+        ) from err
+
+
+def _normalise_yfinance_ohlcv(
+    frame: pd.DataFrame,
+    *,
+    symbol: str,
+    timeframe: str,
+    ascending: bool,
+) -> pd.DataFrame:
+    """Convert yfinance single/MultiIndex output to the pipeline OHLCV schema."""
+    if frame is None or frame.empty:
+        raise RuntimeError(
+            f"Yahoo Finance returned no {timeframe} data for {symbol}. "
+            "Verify the ticker symbol and try again later."
+        )
+
+    df = frame.copy()
+    if isinstance(df.columns, pd.MultiIndex):
+        # yf.download may return (Price, Ticker) columns even for one ticker.
+        if len(df.columns.get_level_values(-1).unique()) > 1:
+            raise RuntimeError(
+                f"Yahoo Finance returned multiple tickers for single symbol {symbol}."
+            )
+        df.columns = df.columns.get_level_values(0)
+
+    df.columns = [str(column).strip().lower().replace(" ", "_") for column in df.columns]
+    missing = [column for column in _OHLCV_COLUMNS if column not in df.columns]
+    if missing:
+        raise RuntimeError(
+            f"Yahoo Finance {timeframe} data for {symbol} is missing columns: "
+            f"{', '.join(missing)}"
+        )
+
+    df = df.loc[:, list(_OHLCV_COLUMNS)]
+    for column in _OHLCV_COLUMNS:
+        df[column] = pd.to_numeric(df[column], errors="coerce")
+    df.dropna(subset=["open", "high", "low", "close"], inplace=True)
+    if df.empty:
+        raise RuntimeError(
+            f"Yahoo Finance returned no valid {timeframe} OHLC rows for {symbol}."
+        )
+
+    df.index = pd.to_datetime(df.index)
+    df.sort_index(ascending=ascending, inplace=True)
+    return df
+
+
 # ------------------------------------------------------ intraday ------
 def get_stock_data(
-    api_key: str,
     symbol: str,
-    interval: str = "1min",
-    outputsize: str | None = None,
+    interval: str | None = None,
+    period: str | None = None,
 ) -> pd.DataFrame:
-    """Fetch intraday OHLCV from Alpha Vantage.
+    """Fetch recent intraday OHLCV from Yahoo Finance.
 
-    Parameters
-    ----------
-    outputsize
-        ``"compact"`` (100 most-recent bars, the default) or ``"full"``
-        (last 30 days — large payload, only use for backtests).
-        ``None`` falls back to :attr:`PipelineConfig.intraday_outputsize`.
+    Defaults come from :class:`config.PipelineConfig` (5-minute bars over the
+    latest 5 days). Verbose interval names such as ``"5min"`` are accepted
+    and translated to yfinance's ``"5m"`` format.
     """
-    outputsize = outputsize or settings.pipeline.intraday_outputsize
-    url = (
-        "https://www.alphavantage.co/query"
-        f"?function=TIME_SERIES_INTRADAY&symbol={symbol}"
-        f"&interval={interval}&apikey={api_key}&outputsize={outputsize}"
+    interval = interval or settings.pipeline.yfinance_intraday_interval
+    interval = _YFINANCE_INTERVAL_ALIASES.get(interval, interval)
+    period = period or settings.pipeline.yfinance_intraday_period
+    raw = _download_yfinance(symbol, period=period, interval=interval)
+    return _normalise_yfinance_ohlcv(
+        raw,
+        symbol=symbol,
+        timeframe="intraday",
+        ascending=False,
     )
-    response = requests.get(url, timeout=30)
-    response.raise_for_status()
-    data = response.json()
-
-    key = f"Time Series ({interval})"
-    if key not in data:
-        raise ValueError(f"Alpha Vantage intraday error for {symbol}: {data}")
-
-    df = pd.DataFrame(data[key]).T.rename(
-        columns={
-            "1. open": "open",
-            "2. high": "high",
-            "3. low": "low",
-            "4. close": "close",
-            "5. volume": "volume",
-        }
-    ).astype(float)
-    df.index = pd.to_datetime(df.index)
-    df.sort_index(ascending=False, inplace=True)
-    return df
 
 
 # -------------------------------------------------------- daily ------
 def get_daily_data(
-    api_key: str,
     symbol: str,
-    outputsize: str | None = None,
+    period: str | None = None,
 ) -> pd.DataFrame:
-    """Fetch daily OHLCV from Alpha Vantage.
-
-    ``compact`` returns 100 days (enough for SMA20 / RSI14 / pct_30d).
-    """
-    outputsize = outputsize or settings.pipeline.daily_outputsize
-    url = (
-        "https://www.alphavantage.co/query"
-        f"?function=TIME_SERIES_DAILY&symbol={symbol}"
-        f"&apikey={api_key}&outputsize={outputsize}"
+    """Fetch daily OHLCV from Yahoo Finance for indicators and backtesting."""
+    period = period or settings.pipeline.yfinance_daily_period
+    raw = _download_yfinance(symbol, period=period, interval="1d")
+    return _normalise_yfinance_ohlcv(
+        raw,
+        symbol=symbol,
+        timeframe="daily",
+        ascending=True,
     )
-    response = requests.get(url, timeout=30)
-    response.raise_for_status()
-    data = response.json()
-
-    key = "Time Series (Daily)"
-    if key not in data:
-        raise ValueError(f"Alpha Vantage daily error for {symbol}: {data}")
-
-    df = pd.DataFrame(data[key]).T.rename(
-        columns={
-            "1. open": "open",
-            "2. high": "high",
-            "3. low": "low",
-            "4. close": "close",
-            "5. volume": "volume",
-        }
-    ).astype(float)
-    df.index = pd.to_datetime(df.index)
-    df.sort_index(ascending=True, inplace=True)
-    return df
 
 
 # ------------------------------------------------------- news --------

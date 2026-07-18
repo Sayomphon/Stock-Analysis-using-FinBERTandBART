@@ -11,7 +11,7 @@ import json
 from typing import Any
 
 from config import settings
-from src.gemma import generate_json
+from src.llm import generate_json
 
 
 # ------------------------------------------- alignment helper --------
@@ -97,24 +97,29 @@ def score_news(symbol: str, news: list[dict[str, Any]]) -> list[dict[str, Any]]:
 NEWS:
 {bulleted}
 
-For each item, output ONE JSON object inside a single JSON array (same order
-as the input). The "index" field MUST match the 1-based position of the
-input item:
-[
-  {{
-    "index": <int, 1-based — MUST match position in input>,
-    "title": <string, copy from input>,
-    "polarity": <float in [-1.0, 1.0]; negative = bearish, positive = bullish>,
-    "impact": "low" | "medium" | "high",
-    "horizon": "short" | "mid" | "long",
-    "key_event": <short tag, e.g. "earnings_beat", "lawsuit", "guidance_cut">,
-    "rationale": <one sentence>
-  }}
-]"""
+Return one JSON object with a "scores" array. Put ONE score object in that
+array for each input item, in the same order. The "index" MUST match the
+1-based input position. Do not repeat titles; the application restores them.
+Keep key_event and rationale concise:
+{{
+  "scores": [
+    {{
+      "index": <int, 1-based — MUST match position in input>,
+      "polarity": <float in [-1.0, 1.0]; negative = bearish, positive = bullish>,
+      "impact": "low" | "medium" | "high",
+      "horizon": "short" | "mid" | "long",
+      "key_event": <short snake_case tag>,
+      "rationale": <one sentence, maximum 20 words>
+    }}
+  ]
+}}"""
 
     raw = generate_json(prompt, max_new_tokens=settings.model.max_new_tokens_scoring)
     if isinstance(raw, dict):
-        raw = [raw]
+        # Ollama JSON mode is most reliable with a top-level object. Keep the
+        # single-record fallback for compatibility with older HF responses.
+        scores = raw.get("scores")
+        raw = scores if isinstance(scores, list) else [raw]
     return _align_scores_to_news(news, raw)
 
 

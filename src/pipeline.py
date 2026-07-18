@@ -1,7 +1,7 @@
 """End-to-end orchestrator.
 
 Wires together:
-    Stage 1  apis.get_daily_data + apis.get_stock_data + apis.get_latest_news
+    Stage 1  yfinance daily/intraday prices + NewsAPI articles
     Stage 2  preprocessing (clean, dedup, time-decay, price features,
              aggregate polarity)
     Stage 3  stages.score_news       — Gemma 4
@@ -59,15 +59,13 @@ def analyze(
         If False, runs the original single-call ``synthesize``.
     """
     s = settings
-    if not s.api.alpha_vantage_key or not s.api.news_api_key:
-        raise RuntimeError(
-            "Missing API keys. Set ALPHA_VANTAGE_KEY and NEWS_API_KEY in `.env`."
-        )
+    if not s.api.news_api_key:
+        raise RuntimeError("Missing API key. Set NEWS_API_KEY in `.env`.")
 
     # ---------- Stage 1: data ------------------------------------------
     print(f"📥 [1/4] Fetching daily + intraday prices and news for {symbol} ...")
-    daily_df = apis.get_daily_data(s.api.alpha_vantage_key, symbol)
-    intraday_df = apis.get_stock_data(s.api.alpha_vantage_key, symbol)
+    daily_df = apis.get_daily_data(symbol)
+    intraday_df = apis.get_stock_data(symbol)
     raw_articles = apis.get_latest_news(
         symbol,
         s.api.news_api_key,

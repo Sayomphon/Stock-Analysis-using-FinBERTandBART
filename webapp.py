@@ -181,7 +181,7 @@ def build_ui():
             )
 
         gr.Markdown(
-            "<sub>Models: Gemma 4 (4-bit NF4) · Data: Alpha Vantage + News API · "
+            "<sub>Models: Gemma 4 (4-bit NF4) · Data: yfinance + News API · "
             "Backtest capped at 22 trading days (NewsAPI free-tier limit).</sub>"
         )
 
