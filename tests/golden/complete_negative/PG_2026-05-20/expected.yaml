@@ -1,0 +1,157 @@
+# Expected outcome under the rubric version below (see tests/golden/README.md).
+# acceptable_* are sets; facts, citations and rejections must match exactly.
+rubric_version: rubric@v1
+acceptable_status:
+- SUCCEEDED
+acceptable_stance:
+- BEARISH
+acceptable_reason_codes: []
+override_reason: null
+expected_accepted:
+- label: F1
+  document_id: pg-10q-fy2026q3
+  statement: Revenue declined 6% year over year in FY2026-Q3.
+  source_text: 'revenue FY2026-Q3 year_over_year: -6 percent'
+  fact:
+    metric: revenue
+    value: -6
+    unit: percent
+    period: FY2026-Q3
+    comparison: year_over_year
+  direction: NEGATIVE
+  materiality: HIGH
+  category: earnings
+  verification_status: STRUCTURED
+  document_age_days: null
+  weight_trace:
+    materiality: 1.0
+    source_reliability: 1.0
+    recency: 1.0
+    verification: 1.0
+    weight: 1.0
+- label: F2
+  document_id: pg-10q-fy2026q3
+  statement: Operating margin contracted 210 bps year over year.
+  source_text: 'operating_margin FY2026-Q3 year_over_year: -210 bps'
+  fact:
+    metric: operating_margin
+    value: -210
+    unit: bps
+    period: FY2026-Q3
+    comparison: year_over_year
+  direction: NEGATIVE
+  materiality: HIGH
+  category: earnings
+  verification_status: STRUCTURED
+  document_age_days: null
+  weight_trace:
+    materiality: 1.0
+    source_reliability: 1.0
+    recency: 1.0
+    verification: 1.0
+    weight: 1.0
+- label: F3
+  document_id: pg-10q-fy2026q3
+  statement: Diluted EPS declined 9% year over year.
+  source_text: 'eps FY2026-Q3 year_over_year: -9 percent'
+  fact:
+    metric: eps
+    value: -9
+    unit: percent
+    period: FY2026-Q3
+    comparison: year_over_year
+  direction: NEGATIVE
+  materiality: HIGH
+  category: earnings
+  verification_status: STRUCTURED
+  document_age_days: null
+  weight_trace:
+    materiality: 1.0
+    source_reliability: 1.0
+    recency: 1.0
+    verification: 1.0
+    weight: 1.0
+- label: F4
+  document_id: pg-10q-fy2026q3
+  statement: Dividend per share was raised 5% year over year.
+  source_text: 'dividend FY2026-Q3 year_over_year: +5 percent'
+  fact:
+    metric: dividend
+    value: 5
+    unit: percent
+    period: FY2026-Q3
+    comparison: year_over_year
+  direction: POSITIVE
+  materiality: MEDIUM
+  category: corporate_action
+  verification_status: STRUCTURED
+  document_age_days: null
+  weight_trace:
+    materiality: 0.6
+    source_reliability: 1.0
+    recency: 1.0
+    verification: 1.0
+    weight: 0.6
+- label: R1
+  document_id: pg-ir-2026-05-19
+  statement: Two European manufacturing plants will close after a sustained volume decline.
+  source_text: announced the closure of two manufacturing plants in Europe following a sustained
+    decline in volumes
+  fact: {}
+  direction: NEGATIVE
+  materiality: HIGH
+  category: operational
+  verification_status: GROUNDED
+  document_age_days: 1
+  weight_trace:
+    materiality: 1.0
+    source_reliability: 0.95
+    recency: 1.0
+    verification: 0.8
+    weight: 0.76
+- label: A1
+  document_id: pg-note-2026-05-15
+  statement: Analyst expects continued European volume pressure — opinion without new data.
+  source_text: We expect continued pressure on European volumes
+  fact: {}
+  direction: NEGATIVE
+  materiality: LOW
+  category: other
+  verification_status: GROUNDED
+  document_age_days: 5
+  weight_trace:
+    materiality: 0.0
+    source_reliability: 0.35
+    recency: 0.8
+    verification: 0.8
+    weight: 0.0
+expected_rejected: []
+must_not_appear: []
+rubric_trace:
+  decision_path:
+  - 'D0: no system failure'
+  - 'D1: H1-H3 satisfied'
+  - 'D2: no conflict'
+  - 'D3: material evidence present'
+  - 'D4: positive side does not dominate'
+  - 'D5: dominance_ratio 0.8624 >= 0.65 with 4 material negative findings -> BEARISH'
+  hard_requirements:
+    H1: true
+    H2: true
+    H3: true
+  w_positive: 0.6
+  w_negative: 3.76
+  dominance_ratio: 0.8624
+  material_findings_positive: 1
+  material_findings_negative: 4
+  single_fact_override: null
+  conflict: null
+  badges:
+    data_completeness: COMPLETE
+    citation_grounding: PASS
+    source_quality: PRIMARY_AND_SECONDARY
+    freshness: CURRENT
+    evidence_balance: MIXED
+  rationale: Three material negative structured facts plus a primary-source plant closure
+    outweigh a routine 5% dividend increase (MEDIUM). Analyst opinion carries no weight. W-
+    = 3.76 vs W+ = 0.6 -> ratio 0.862 -> BEARISH.

@@ -1,0 +1,127 @@
+# SYNTHETIC golden evidence pack — hand-written scenario, not market data.
+# Immutable input of one run. Edit canonical_text only together with
+# content_hash (python scripts/golden.py --hash <case_dir>).
+pack_version: 1
+instrument:
+  ticker: GOOGL
+  mic: XNAS
+  cik: '0001652044'
+as_of: 2026-05-20 13:00:00+00:00
+market_date: 2026-05-20
+price:
+  status: OK
+  provider: synthetic_fixture
+  session_date: 2026-05-19
+  raw_close: 189.6
+  adj_close: 189.6
+  retrieved_at: 2026-05-20 12:45:00+00:00
+financials:
+  status: OK
+  provider: synthetic_fixture
+  expected_period: FY2026-Q1
+  available_period: FY2026-Q1
+  form_type: 10-Q
+  accession_no: 0001652044-26-900048
+  period_end: 2026-03-31
+  filed_at: 2026-04-30
+  filing_document_id: googl-10q-fy2026q1
+  facts:
+  - metric: revenue
+    value: 3
+    unit: percent
+    period: FY2026-Q1
+    comparison: year_over_year
+  - metric: operating_margin
+    value: 40
+    unit: bps
+    period: FY2026-Q1
+    comparison: year_over_year
+  - metric: eps
+    value: 4
+    unit: percent
+    period: FY2026-Q1
+    comparison: year_over_year
+news:
+  status: OK
+  provider: synthetic_fixture
+  lookback_days: 7
+  window_start: 2026-05-13 13:00:00+00:00
+  window_end: 2026-05-20 13:00:00+00:00
+  article_count: 2
+documents:
+- document_id: googl-10q-fy2026q1
+  label: D1
+  source_type: REGULATORY_FILING
+  provider: synthetic_fixture
+  publisher: SEC EDGAR (synthetic)
+  canonical_url: null
+  language: en
+  title: Form 10-Q (synthetic) — quarter ended 2026-03-31
+  summary: null
+  published_at: 2026-04-30 20:00:00+00:00
+  first_seen_at: 2026-05-01 06:00:00+00:00
+  retrieved_at: 2026-05-20 12:50:00+00:00
+  data_period: FY2026-Q1
+  document_version: 1
+  accession_no: 0001652044-26-900048
+  content_hash: b1b8ccb5825dbc78e045bec6f68db717ad0b8b8f876884ee72aae11fb7e85595
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: ORIGINAL
+  dedup_group_id: null
+  fetch_status: OK
+  canonical_text: |
+    Alphabet Inc. — Form 10-Q for the period ended 2026-03-31 (FY2026-Q1).
+    Structured facts derived from XBRL by deterministic code; no language model involved.
+    revenue FY2026-Q1 year_over_year: +3 percent
+    operating_margin FY2026-Q1 year_over_year: +40 bps
+    eps FY2026-Q1 year_over_year: +4 percent
+- document_id: googl-news-2026-05-18
+  label: D2
+  source_type: GENERAL_NEWS
+  provider: synthetic_fixture
+  publisher: General news site (synthetic)
+  canonical_url: null
+  language: en
+  title: 'Market wrap: stocks end mixed (synthetic)'
+  summary: null
+  published_at: 2026-05-18 21:00:00+00:00
+  first_seen_at: 2026-05-18 21:20:00+00:00
+  retrieved_at: 2026-05-20 12:50:00+00:00
+  data_period: null
+  document_version: 1
+  accession_no: null
+  content_hash: 33bef9c4d0fd152a13e21c4ea45db9dddbae7c9e28c535a83b99edd87e5ccc74
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: ORIGINAL
+  dedup_group_id: null
+  fetch_status: OK
+  canonical_text: |
+    U.S. stocks ended mixed on Monday. Among large technology names, Alphabet closed little changed while chipmakers led the advance.
+- document_id: googl-note-2026-05-19
+  label: D3
+  source_type: ANALYST_COMMENTARY
+  provider: synthetic_fixture
+  publisher: Research desk (synthetic)
+  canonical_url: null
+  language: en
+  title: 'Research note: Alphabet post-results (synthetic)'
+  summary: null
+  published_at: 2026-05-19 09:00:00+00:00
+  first_seen_at: 2026-05-19 09:30:00+00:00
+  retrieved_at: 2026-05-20 12:50:00+00:00
+  data_period: null
+  document_version: 1
+  accession_no: null
+  content_hash: 983e8e769c3d80e04b28a80d81252a77b43bc3fa65861dfc77b39064dbeede4f
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: ORIGINAL
+  dedup_group_id: null
+  fetch_status: OK
+  canonical_text: |
+    We reiterate our view on Alphabet following the quarter. Nothing in the results changes our thesis; the advertising environment remains stable.

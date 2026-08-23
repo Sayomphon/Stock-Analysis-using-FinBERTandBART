@@ -1,0 +1,87 @@
+# domain/source_policy.yaml — evidence weights and decision thresholds.
+#
+# Machine-readable companion of domain/stance_rubric.md §4-§5. The rubric is
+# the human source of truth; this file is what core/ loads at runtime to
+# compute finding.weight and to apply the dominance / override / conflict
+# rules. Change both files together and bump both versions.
+#
+# Every number below is a starting assumption (D-009). It must be approved by
+# the project owner and re-calibrated against the golden dataset before the
+# closed beta. Do not tune values to make a single golden case pass.
+version: source_policy@v1
+rubric_version: rubric@v1
+
+# §4.2 source_reliability — keyed by the source_type enum used in the database.
+# `accepted: false` means the source is never ingested as evidence in the MVP.
+source_reliability:
+  REGULATORY_FILING:   { level: 1, weight: 1.00, accepted: true }
+  COMPANY_IR:          { level: 2, weight: 0.95, accepted: true }
+  TRANSCRIPT:          { level: 3, weight: 0.85, accepted: true }
+  LICENSED_NEWS:       { level: 4, weight: 0.70, accepted: true }
+  GENERAL_NEWS:        { level: 5, weight: 0.50, accepted: true }
+  ANALYST_COMMENTARY:  { level: 6, weight: 0.35, accepted: true }
+  # Price/indicator context is shown to the user but is never a finding.
+  MARKET_DATA:         { level: null, weight: null, accepted: false }
+  # Level 7 (social media / forums) is not an ingestible source_type in the
+  # MVP: it has no enum value, so it cannot be stored or weighted at all.
+
+# §4.2 recency — age in whole days between published_at and as_of.
+# Buckets are evaluated in order; the first bucket whose max_age_days is
+# >= age applies. `null` = open-ended last bucket.
+recency:
+  - { max_age_days: 2,    weight: 1.00 }
+  - { max_age_days: 7,    weight: 0.80 }
+  - { max_age_days: 30,   weight: 0.50 }
+  - { max_age_days: null, weight: 0.25 }
+# Financial statements are weighted by data_period, not document age: a
+# filing for the latest expected period (freshness_policy.financials) always
+# takes recency 1.00. The MVP ingests only that period.
+financial_statement_recency_weight: 1.00
+
+# §4.2 verification_level — set by core/verifier.py, never by the LLM.
+verification_level:
+  STRUCTURED:        1.00
+  NUMERIC_VERIFIED:  0.95
+  GROUNDED:          0.80
+  REJECTED:          0.00
+
+# §4.1 materiality — interpretation label from Pass A/B mapped to a weight.
+# LOW means "not material": shown in the UI, excluded from W+ / W-.
+materiality:
+  HIGH:   1.00
+  MEDIUM: 0.60
+  LOW:    0.00
+
+# §5 corroboration — primary levels need none; secondary-only material
+# claims need at least one INDEPENDENT source or they drop to LOW.
+primary_levels: [1, 2]
+corroboration:
+  secondary_levels: [4, 5, 6]
+  min_independent_sources: 1
+
+# §4.3 dominance (D4 / D5)
+dominance:
+  ratio_threshold: 0.65
+  epsilon: 1.0e-9
+  min_material_findings_on_dominant_side: 1
+
+# §4.3 single-fact override — one HIGH-materiality fact from a primary
+# source decides the stance regardless of the ratio. override_reason is
+# mandatory in the output whenever this rule fires.
+single_fact_override:
+  allowed_source_levels: [1, 2]
+  required_materiality: HIGH
+  reasons:
+    DEBT_DEFAULT:          "Payment default or covenant breach disclosed."
+    REGULATORY_PENALTY:    "Concluded investigation with a sanction or fine."
+    CORE_BUSINESS_EXIT:    "Exit from, or loss of licence for, the core business."
+    GUIDANCE_CUT_MATERIAL: "Guidance cut by more than guidance_cut_threshold_percent."
+  guidance_cut_threshold_percent: 20
+
+# §5 conflict handling (C1-C4)
+conflict:
+  # C2 applies only when the newer document explicitly supersedes the older
+  # one (amendment, correction, higher document_version of the same source).
+  # Otherwise two same-level documents published within this window that
+  # disagree on the same metric + period are a C4 conflict.
+  same_metric_window_hours: 48

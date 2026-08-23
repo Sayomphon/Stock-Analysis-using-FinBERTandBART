@@ -1,0 +1,151 @@
+# SYNTHETIC golden evidence pack — hand-written scenario, not market data.
+# Immutable input of one run. Edit canonical_text only together with
+# content_hash (python scripts/golden.py --hash <case_dir>).
+pack_version: 1
+instrument:
+  ticker: MSFT
+  mic: XNAS
+  cik: 0000789019
+as_of: 2026-05-20 13:00:00+00:00
+market_date: 2026-05-20
+price:
+  status: OK
+  provider: synthetic_fixture
+  session_date: 2026-05-19
+  raw_close: 468.1
+  adj_close: 468.1
+  retrieved_at: 2026-05-20 12:45:00+00:00
+financials:
+  status: OK
+  provider: synthetic_fixture
+  expected_period: FY2026-Q3
+  available_period: FY2026-Q3
+  form_type: 10-Q
+  accession_no: 0001193125-26-900507
+  period_end: 2026-03-31
+  filed_at: 2026-04-29
+  filing_document_id: msft-10q-fy2026q3
+  facts:
+  - metric: revenue
+    value: 14
+    unit: percent
+    period: FY2026-Q3
+    comparison: year_over_year
+  - metric: net_margin
+    value: -120
+    unit: bps
+    period: FY2026-Q3
+    comparison: year_over_year
+  - metric: free_cash_flow
+    value: 4
+    unit: percent
+    period: FY2026-Q3
+    comparison: year_over_year
+news:
+  status: OK
+  provider: synthetic_fixture
+  lookback_days: 7
+  window_start: 2026-05-13 13:00:00+00:00
+  window_end: 2026-05-20 13:00:00+00:00
+  article_count: 2
+documents:
+- document_id: msft-10q-fy2026q3
+  label: D1
+  source_type: REGULATORY_FILING
+  provider: synthetic_fixture
+  publisher: SEC EDGAR (synthetic)
+  canonical_url: null
+  language: en
+  title: Form 10-Q (synthetic) — quarter ended 2026-03-31
+  summary: null
+  published_at: 2026-04-29 20:15:00+00:00
+  first_seen_at: 2026-04-30 06:00:00+00:00
+  retrieved_at: 2026-05-20 12:50:00+00:00
+  data_period: FY2026-Q3
+  document_version: 1
+  accession_no: 0001193125-26-900507
+  content_hash: 95048bbf4bd092d21da3a22202d6da7ffca6fcc5fab3b1f3573d624a09f163b5
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: ORIGINAL
+  dedup_group_id: null
+  fetch_status: OK
+  canonical_text: |
+    Microsoft Corporation — Form 10-Q for the period ended 2026-03-31 (FY2026-Q3).
+    Structured facts derived from XBRL by deterministic code; no language model involved.
+    revenue FY2026-Q3 year_over_year: +14 percent
+    net_margin FY2026-Q3 year_over_year: -120 bps
+    free_cash_flow FY2026-Q3 year_over_year: +4 percent
+- document_id: msft-ir-2026-05-19
+  label: D2
+  source_type: COMPANY_IR
+  provider: synthetic_fixture
+  publisher: Microsoft Investor Relations (synthetic)
+  canonical_url: null
+  language: en
+  title: Microsoft updates fiscal 2026 outlook (synthetic)
+  summary: null
+  published_at: 2026-05-19 12:30:00+00:00
+  first_seen_at: 2026-05-19 12:40:00+00:00
+  retrieved_at: 2026-05-20 12:50:00+00:00
+  data_period: null
+  document_version: 1
+  accession_no: null
+  content_hash: a5ac98974398df2c86c06ddf943f7185b82909c2194729a83be2a478e38c60f6
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: ORIGINAL
+  dedup_group_id: null
+  fetch_status: OK
+  canonical_text: |
+    Microsoft raised its fiscal 2026 revenue outlook to approximately $313 billion, up from the prior outlook of approximately $302 billion, citing stronger than expected demand for cloud services. Operating expense guidance was unchanged.
+- document_id: msft-wire-2026-05-17
+  label: D3
+  source_type: LICENSED_NEWS
+  provider: synthetic_fixture
+  publisher: Newswire (synthetic)
+  canonical_url: null
+  language: en
+  title: Microsoft wins $4.5 billion cloud contract (synthetic)
+  summary: null
+  published_at: 2026-05-17 09:00:00+00:00
+  first_seen_at: 2026-05-17 09:20:00+00:00
+  retrieved_at: 2026-05-20 12:50:00+00:00
+  data_period: null
+  document_version: 1
+  accession_no: null
+  content_hash: ebb3001f1072e81e1ba0671d7cbc6019b222cade2693bffdc5896bc2cea90596
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: ORIGINAL
+  dedup_group_id: null
+  fetch_status: OK
+  canonical_text: |
+    Microsoft has signed a multi-year cloud services contract with a large North American retailer, with an estimated value of $4.5 billion over five years, two people familiar with the agreement said.
+- document_id: msft-news-2026-05-17
+  label: D4
+  source_type: GENERAL_NEWS
+  provider: synthetic_fixture
+  publisher: Technology news site (synthetic)
+  canonical_url: null
+  language: en
+  title: Microsoft confirms retail cloud deal (synthetic)
+  summary: null
+  published_at: 2026-05-17 15:00:00+00:00
+  first_seen_at: 2026-05-17 15:30:00+00:00
+  retrieved_at: 2026-05-20 12:50:00+00:00
+  data_period: null
+  document_version: 1
+  accession_no: null
+  content_hash: edc9e3787da6d2e89bdeb79c0d4383ee69c478ed4e8ed53322c14558600185a3
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: INDEPENDENT
+  dedup_group_id: msft-wire-2026-05-17
+  fetch_status: OK
+  canonical_text: |
+    A Microsoft spokesperson confirmed the company has entered into a multi-year cloud agreement with a major retailer, declining to discuss financial terms.

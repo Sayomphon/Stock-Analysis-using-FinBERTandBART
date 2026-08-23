@@ -1,0 +1,157 @@
+# SYNTHETIC golden evidence pack — hand-written scenario, not market data.
+# Immutable input of one run. Edit canonical_text only together with
+# content_hash (python scripts/golden.py --hash <case_dir>).
+pack_version: 1
+instrument:
+  ticker: AAPL
+  mic: XNAS
+  cik: 0000320193
+as_of: 2026-05-20 13:00:00+00:00
+market_date: 2026-05-20
+price:
+  status: OK
+  provider: synthetic_fixture
+  session_date: 2026-05-19
+  raw_close: 231.4
+  adj_close: 231.4
+  retrieved_at: 2026-05-20 12:45:00+00:00
+financials:
+  status: OK
+  provider: synthetic_fixture
+  expected_period: FY2026-Q2
+  available_period: FY2026-Q2
+  form_type: 10-Q
+  accession_no: 0000320193-26-900013
+  period_end: 2026-03-28
+  filed_at: 2026-05-01
+  filing_document_id: aapl-10q-fy2026q2
+  facts:
+  - metric: revenue
+    value: 9
+    unit: percent
+    period: FY2026-Q2
+    comparison: year_over_year
+  - metric: operating_income
+    value: 11
+    unit: percent
+    period: FY2026-Q2
+    comparison: year_over_year
+  - metric: gross_margin
+    value: -30
+    unit: bps
+    period: FY2026-Q2
+    comparison: year_over_year
+  - metric: eps
+    value: 12
+    unit: percent
+    period: FY2026-Q2
+    comparison: year_over_year
+news:
+  status: OK
+  provider: synthetic_fixture
+  lookback_days: 7
+  window_start: 2026-05-13 13:00:00+00:00
+  window_end: 2026-05-20 13:00:00+00:00
+  article_count: 2
+documents:
+- document_id: aapl-10q-fy2026q2
+  label: D1
+  source_type: REGULATORY_FILING
+  provider: synthetic_fixture
+  publisher: SEC EDGAR (synthetic)
+  canonical_url: null
+  language: en
+  title: Form 10-Q (synthetic) — quarter ended 2026-03-28
+  summary: null
+  published_at: 2026-05-01 20:30:00+00:00
+  first_seen_at: 2026-05-02 06:00:00+00:00
+  retrieved_at: 2026-05-20 12:50:00+00:00
+  data_period: FY2026-Q2
+  document_version: 1
+  accession_no: 0000320193-26-900013
+  content_hash: 233afeed05e2e9dc9ba576d2db426e7188df56b3b99bead0dcdef4f3423cc34b
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: ORIGINAL
+  dedup_group_id: null
+  fetch_status: OK
+  canonical_text: |
+    Apple Inc. — Form 10-Q for the period ended 2026-03-28 (FY2026-Q2).
+    Structured facts derived from XBRL by deterministic code; no language model involved.
+    revenue FY2026-Q2 year_over_year: +9 percent
+    operating_income FY2026-Q2 year_over_year: +11 percent
+    gross_margin FY2026-Q2 year_over_year: -30 bps
+    eps FY2026-Q2 year_over_year: +12 percent
+- document_id: aapl-ir-2026-05-18
+  label: D2
+  source_type: COMPANY_IR
+  provider: synthetic_fixture
+  publisher: Apple Investor Relations (synthetic)
+  canonical_url: null
+  language: en
+  title: Apple announces additional share repurchase authorization (synthetic)
+  summary: null
+  published_at: 2026-05-18 12:00:00+00:00
+  first_seen_at: 2026-05-18 12:05:00+00:00
+  retrieved_at: 2026-05-20 12:50:00+00:00
+  data_period: null
+  document_version: 1
+  accession_no: null
+  content_hash: d0d1249dcfab2910a2201623d10709842d4b3cc74a6aec852ecca633e7d051a2
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: ORIGINAL
+  dedup_group_id: null
+  fetch_status: OK
+  canonical_text: |
+    Apple today announced that its Board of Directors has authorized an additional $90 billion share repurchase program, to be executed over the coming fiscal years. The Board also declared a quarterly cash dividend, unchanged from the prior quarter.
+- document_id: aapl-wire-2026-05-19
+  label: D3
+  source_type: LICENSED_NEWS
+  provider: synthetic_fixture
+  publisher: Newswire (synthetic)
+  canonical_url: null
+  language: en
+  title: Apple adds $90 billion to buyback program (synthetic)
+  summary: null
+  published_at: 2026-05-19 14:00:00+00:00
+  first_seen_at: 2026-05-19 14:10:00+00:00
+  retrieved_at: 2026-05-20 12:50:00+00:00
+  data_period: null
+  document_version: 1
+  accession_no: null
+  content_hash: 9e1e2d1f52a7dc4396a827e723e739f469288c0abf78459260efecc295f4a07b
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: SYNDICATED
+  dedup_group_id: aapl-ir-2026-05-18
+  fetch_status: OK
+  canonical_text: |
+    Apple said on Monday its board authorized a further $90 billion in share buybacks, adding to the company's existing repurchase program. The dividend was left unchanged.
+- document_id: aapl-note-2026-05-19
+  label: D4
+  source_type: ANALYST_COMMENTARY
+  provider: synthetic_fixture
+  publisher: Research desk (synthetic)
+  canonical_url: null
+  language: en
+  title: 'Market note: Apple shares react to buyback (synthetic)'
+  summary: null
+  published_at: 2026-05-19 16:00:00+00:00
+  first_seen_at: 2026-05-19 16:30:00+00:00
+  retrieved_at: 2026-05-20 12:50:00+00:00
+  data_period: null
+  document_version: 1
+  accession_no: null
+  content_hash: 2b70a40f5a3e8db733f4680f09ea21d3b7e50d12b56dafb9ff426493263af2ca
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: ORIGINAL
+  dedup_group_id: null
+  fetch_status: OK
+  canonical_text: |
+    Apple shares rose 3% on the day after the buyback announcement. In our view the move reflects sentiment rather than new operating information.

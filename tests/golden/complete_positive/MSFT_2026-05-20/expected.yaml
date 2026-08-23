@@ -1,0 +1,165 @@
+# Expected outcome under the rubric version below (see tests/golden/README.md).
+# acceptable_* are sets; facts, citations and rejections must match exactly.
+rubric_version: rubric@v1
+acceptable_status:
+- SUCCEEDED
+acceptable_stance:
+- BULLISH
+acceptable_reason_codes: []
+override_reason: null
+expected_accepted:
+- label: F1
+  document_id: msft-10q-fy2026q3
+  statement: Revenue grew 14% year over year in FY2026-Q3.
+  source_text: 'revenue FY2026-Q3 year_over_year: +14 percent'
+  fact:
+    metric: revenue
+    value: 14
+    unit: percent
+    period: FY2026-Q3
+    comparison: year_over_year
+  direction: POSITIVE
+  materiality: HIGH
+  category: earnings
+  verification_status: STRUCTURED
+  document_age_days: null
+  weight_trace:
+    materiality: 1.0
+    source_reliability: 1.0
+    recency: 1.0
+    verification: 1.0
+    weight: 1.0
+- label: F2
+  document_id: msft-10q-fy2026q3
+  statement: Net margin contracted 120 bps year over year.
+  source_text: 'net_margin FY2026-Q3 year_over_year: -120 bps'
+  fact:
+    metric: net_margin
+    value: -120
+    unit: bps
+    period: FY2026-Q3
+    comparison: year_over_year
+  direction: NEGATIVE
+  materiality: HIGH
+  category: earnings
+  verification_status: STRUCTURED
+  document_age_days: null
+  weight_trace:
+    materiality: 1.0
+    source_reliability: 1.0
+    recency: 1.0
+    verification: 1.0
+    weight: 1.0
+- label: F3
+  document_id: msft-10q-fy2026q3
+  statement: Free cash flow grew 4% year over year — below the 5% materiality cutoff.
+  source_text: 'free_cash_flow FY2026-Q3 year_over_year: +4 percent'
+  fact:
+    metric: free_cash_flow
+    value: 4
+    unit: percent
+    period: FY2026-Q3
+    comparison: year_over_year
+  direction: POSITIVE
+  materiality: LOW
+  category: balance_sheet
+  verification_status: STRUCTURED
+  document_age_days: null
+  weight_trace:
+    materiality: 0.0
+    source_reliability: 1.0
+    recency: 1.0
+    verification: 1.0
+    weight: 0.0
+- label: R1
+  document_id: msft-ir-2026-05-19
+  statement: Fiscal 2026 revenue outlook raised to approximately $313 billion from $302 billion.
+  source_text: raised its fiscal 2026 revenue outlook to approximately $313 billion
+  fact:
+    metric: guidance_revenue
+    value: 313
+    unit: usd_bn
+    period: FY2026
+    comparison: absolute
+  direction: POSITIVE
+  materiality: HIGH
+  category: guidance
+  verification_status: NUMERIC_VERIFIED
+  document_age_days: 1
+  weight_trace:
+    materiality: 1.0
+    source_reliability: 0.95
+    recency: 1.0
+    verification: 0.95
+    weight: 0.9025
+- label: N1
+  document_id: msft-wire-2026-05-17
+  statement: Multi-year cloud contract with a large retailer, estimated at $4.5 billion (corroborated
+    by D4).
+  source_text: with an estimated value of $4.5 billion over five years
+  fact:
+    metric: revenue
+    value: 4.5
+    unit: usd_bn
+    period: FY2026
+    comparison: absolute
+  direction: POSITIVE
+  materiality: MEDIUM
+  category: operational
+  verification_status: NUMERIC_VERIFIED
+  document_age_days: 3
+  weight_trace:
+    materiality: 0.6
+    source_reliability: 0.7
+    recency: 0.8
+    verification: 0.95
+    weight: 0.3192
+- label: N2
+  document_id: msft-news-2026-05-17
+  statement: Company spokesperson confirmed the multi-year cloud agreement (independent corroboration
+    of N1).
+  source_text: confirmed the company has entered into a multi-year cloud agreement with a
+    major retailer
+  fact: {}
+  direction: POSITIVE
+  materiality: MEDIUM
+  category: operational
+  verification_status: GROUNDED
+  document_age_days: 2
+  weight_trace:
+    materiality: 0.6
+    source_reliability: 0.5
+    recency: 1.0
+    verification: 0.8
+    weight: 0.24
+expected_rejected: []
+must_not_appear: []
+rubric_trace:
+  decision_path:
+  - 'D0: no system failure'
+  - 'D1: H1-H3 satisfied'
+  - 'D2: no conflict'
+  - 'D3: material evidence present'
+  - 'D4: dominance_ratio 0.7111 >= 0.65 with 4 material positive findings -> BULLISH'
+  hard_requirements:
+    H1: true
+    H2: true
+    H3: true
+  w_positive: 2.4617
+  w_negative: 1.0
+  dominance_ratio: 0.7111
+  material_findings_positive: 4
+  material_findings_negative: 1
+  single_fact_override: null
+  conflict: null
+  badges:
+    data_completeness: COMPLETE
+    citation_grounding: PASS
+    source_quality: PRIMARY_AND_SECONDARY
+    freshness: CURRENT
+    evidence_balance: MIXED
+  rationale: One material negative (net margin -120 bps) is outweighed by revenue growth,
+    a raised primary-source outlook and a corroborated contract win. The contract claim comes
+    from a secondary source and only counts as material because D4 is an independent confirmation.
+    Even if both news findings were judged LOW the ratio stays above 0.65, so the label is
+    stable.

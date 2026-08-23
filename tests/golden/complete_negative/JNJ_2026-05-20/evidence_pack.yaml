@@ -1,0 +1,127 @@
+# SYNTHETIC golden evidence pack — hand-written scenario, not market data.
+# Immutable input of one run. Edit canonical_text only together with
+# content_hash (python scripts/golden.py --hash <case_dir>).
+pack_version: 1
+instrument:
+  ticker: JNJ
+  mic: XNYS
+  cik: '0000200406'
+as_of: 2026-05-20 13:00:00+00:00
+market_date: 2026-05-20
+price:
+  status: OK
+  provider: synthetic_fixture
+  session_date: 2026-05-19
+  raw_close: 162.8
+  adj_close: 162.8
+  retrieved_at: 2026-05-20 12:45:00+00:00
+financials:
+  status: OK
+  provider: synthetic_fixture
+  expected_period: FY2026-Q1
+  available_period: FY2026-Q1
+  form_type: 10-Q
+  accession_no: 0000200406-26-900087
+  period_end: 2026-03-29
+  filed_at: 2026-04-22
+  filing_document_id: jnj-10q-fy2026q1
+  facts:
+  - metric: revenue
+    value: 6
+    unit: percent
+    period: FY2026-Q1
+    comparison: year_over_year
+  - metric: eps
+    value: 8
+    unit: percent
+    period: FY2026-Q1
+    comparison: year_over_year
+  - metric: operating_margin
+    value: 40
+    unit: bps
+    period: FY2026-Q1
+    comparison: year_over_year
+news:
+  status: OK
+  provider: synthetic_fixture
+  lookback_days: 7
+  window_start: 2026-05-13 13:00:00+00:00
+  window_end: 2026-05-20 13:00:00+00:00
+  article_count: 1
+documents:
+- document_id: jnj-10q-fy2026q1
+  label: D1
+  source_type: REGULATORY_FILING
+  provider: synthetic_fixture
+  publisher: SEC EDGAR (synthetic)
+  canonical_url: null
+  language: en
+  title: Form 10-Q (synthetic) — quarter ended 2026-03-29
+  summary: null
+  published_at: 2026-04-22 20:00:00+00:00
+  first_seen_at: 2026-04-23 06:00:00+00:00
+  retrieved_at: 2026-05-20 12:50:00+00:00
+  data_period: FY2026-Q1
+  document_version: 1
+  accession_no: 0000200406-26-900087
+  content_hash: 3b68c398787b3da4b45327e0f15d4654ce1514b974f44d3900bbbf62c7abcdda
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: ORIGINAL
+  dedup_group_id: null
+  fetch_status: OK
+  canonical_text: |
+    Johnson & Johnson — Form 10-Q for the period ended 2026-03-29 (FY2026-Q1).
+    Structured facts derived from XBRL by deterministic code; no language model involved.
+    revenue FY2026-Q1 year_over_year: +6 percent
+    eps FY2026-Q1 year_over_year: +8 percent
+    operating_margin FY2026-Q1 year_over_year: +40 bps
+- document_id: jnj-ir-2026-05-20
+  label: D2
+  source_type: COMPANY_IR
+  provider: synthetic_fixture
+  publisher: J&J Investor Relations (synthetic)
+  canonical_url: null
+  language: en
+  title: Johnson & Johnson updates 2026 guidance (synthetic)
+  summary: null
+  published_at: 2026-05-20 11:30:00+00:00
+  first_seen_at: 2026-05-20 11:35:00+00:00
+  retrieved_at: 2026-05-20 12:50:00+00:00
+  data_period: null
+  document_version: 1
+  accession_no: null
+  content_hash: 91f25a8014e16d563f1f82fadc883fef679650128eef962a221e8882a5b28bce
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: ORIGINAL
+  dedup_group_id: null
+  fetch_status: OK
+  canonical_text: |
+    Johnson & Johnson lowered its full-year 2026 adjusted EPS guidance to approximately $9.10 from $11.60, a reduction of approximately 22%, following the suspension of sales of a major product pending a regulatory review.
+- document_id: jnj-wire-2026-05-20
+  label: D3
+  source_type: LICENSED_NEWS
+  provider: synthetic_fixture
+  publisher: Newswire (synthetic)
+  canonical_url: null
+  language: en
+  title: J&J cuts 2026 earnings guidance (synthetic)
+  summary: null
+  published_at: 2026-05-20 12:10:00+00:00
+  first_seen_at: 2026-05-20 12:15:00+00:00
+  retrieved_at: 2026-05-20 12:50:00+00:00
+  data_period: null
+  document_version: 1
+  accession_no: null
+  content_hash: 9ab536abfd133490b35d595c661562d921c938d76f924c1d1587057563c31508
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: SYNDICATED
+  dedup_group_id: jnj-ir-2026-05-20
+  fetch_status: OK
+  canonical_text: |
+    Johnson & Johnson cut its full-year adjusted earnings guidance by about 22% on Wednesday after suspending sales of a major product, sending the shares lower in premarket trading.

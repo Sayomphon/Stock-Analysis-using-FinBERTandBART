@@ -1,0 +1,154 @@
+# domain/universe.yaml — fixed MVP instrument universe (decision D-004).
+#
+# This file is the allowlist for API symbol validation, the scheduler fan-out
+# and the instrument seed script. Tickers are mutable business attributes;
+# the database uses internal UUIDs as foreign keys (see migration 0001).
+#
+# Every row was verified against the SEC EDGAR submissions API on 2026-08-23
+# (cik, tickers, exchanges, fiscalYearEnd, filer category, recent 10-K/10-Q).
+# Evidence summary: DECISIONS.md → D-004.
+#
+# fiscal_calendar:
+#   calendar_quarter — fiscal quarters end on the last day of a calendar month.
+#   52_53_week       — fiscal periods end on a fixed weekday near month end;
+#                      freshness_policy.period_end_tolerance_days applies.
+version: universe@v1
+market: US
+loaded_for: mvp-closed-beta
+
+instruments:
+  - ticker: AAPL
+    mic: XNAS
+    exchange: Nasdaq
+    company_name: Apple Inc.
+    cik: "0000320193"
+    currency: USD
+    timezone: America/New_York
+    fiscal_year_end_month: 9
+    fiscal_calendar: 52_53_week          # SEC FYE 0926 — last Saturday of September
+    sec_filer_category: large_accelerated
+    sector: Information Technology
+    active_from: 2026-08-23
+
+  - ticker: MSFT
+    mic: XNAS
+    exchange: Nasdaq
+    company_name: Microsoft Corporation
+    cik: "0000789019"
+    currency: USD
+    timezone: America/New_York
+    fiscal_year_end_month: 6
+    fiscal_calendar: calendar_quarter    # SEC FYE 0630
+    sec_filer_category: large_accelerated
+    sector: Information Technology
+    active_from: 2026-08-23
+
+  - ticker: NVDA
+    mic: XNAS
+    exchange: Nasdaq
+    company_name: NVIDIA Corporation
+    cik: "0001045810"
+    currency: USD
+    timezone: America/New_York
+    fiscal_year_end_month: 1
+    fiscal_calendar: 52_53_week          # SEC FYE 0131 — last Sunday of January
+    sec_filer_category: large_accelerated
+    sector: Information Technology
+    active_from: 2026-08-23
+
+  - ticker: AMZN
+    mic: XNAS
+    exchange: Nasdaq
+    company_name: Amazon.com, Inc.
+    cik: "0001018724"
+    currency: USD
+    timezone: America/New_York
+    fiscal_year_end_month: 12
+    fiscal_calendar: calendar_quarter    # SEC FYE 1231
+    sec_filer_category: large_accelerated
+    sector: Consumer Discretionary
+    active_from: 2026-08-23
+
+  - ticker: GOOGL
+    mic: XNAS
+    exchange: Nasdaq
+    company_name: Alphabet Inc.
+    cik: "0001652044"
+    currency: USD
+    timezone: America/New_York
+    fiscal_year_end_month: 12
+    fiscal_calendar: calendar_quarter    # SEC FYE 1231; GOOG (class C) shares the CIK
+    sec_filer_category: large_accelerated
+    sector: Communication Services
+    active_from: 2026-08-23
+
+  - ticker: META
+    mic: XNAS
+    exchange: Nasdaq
+    company_name: Meta Platforms, Inc.
+    cik: "0001326801"
+    currency: USD
+    timezone: America/New_York
+    fiscal_year_end_month: 12
+    fiscal_calendar: calendar_quarter    # SEC FYE 1231
+    sec_filer_category: large_accelerated
+    sector: Communication Services
+    active_from: 2026-08-23
+
+  - ticker: WMT
+    mic: XNAS
+    exchange: Nasdaq                     # transferred from NYSE to Nasdaq (SEC exchanges = Nasdaq)
+    company_name: Walmart Inc.
+    cik: "0000104169"
+    currency: USD
+    timezone: America/New_York
+    fiscal_year_end_month: 1
+    fiscal_calendar: calendar_quarter    # SEC FYE 0131 — fixed 31 January
+    sec_filer_category: large_accelerated
+    sector: Consumer Staples
+    active_from: 2026-08-23
+
+  - ticker: JPM
+    mic: XNYS
+    exchange: NYSE
+    company_name: JPMorgan Chase & Co.
+    cik: "0000019617"
+    currency: USD
+    timezone: America/New_York
+    fiscal_year_end_month: 12
+    fiscal_calendar: calendar_quarter    # SEC FYE 1231
+    sec_filer_category: large_accelerated
+    sector: Financials
+    active_from: 2026-08-23
+
+  - ticker: JNJ
+    mic: XNYS
+    exchange: NYSE
+    company_name: Johnson & Johnson
+    cik: "0000200406"
+    currency: USD
+    timezone: America/New_York
+    fiscal_year_end_month: 12
+    fiscal_calendar: 52_53_week          # SEC FYE 0103 — Sunday nearest 31 December
+    sec_filer_category: large_accelerated
+    sector: Health Care
+    active_from: 2026-08-23
+
+  - ticker: PG
+    mic: XNYS
+    exchange: NYSE
+    company_name: The Procter & Gamble Company
+    cik: "0000080424"
+    currency: USD
+    timezone: America/New_York
+    fiscal_year_end_month: 6
+    fiscal_calendar: calendar_quarter    # SEC FYE 0630
+    sec_filer_category: large_accelerated
+    sector: Consumer Staples
+    active_from: 2026-08-23
+
+# Considered and excluded (keep for audit):
+#   XOM — SEC now maps the ticker to ExxonMobil Holdings Corp (CIK 0002115436),
+#         a new registrant with a single 10-Q; XBRL history sits under the
+#         predecessor CIK 0000034088. Split history raises risk R4 (XBRL
+#         amendment/accession pinning), so it is out of the MVP universe.

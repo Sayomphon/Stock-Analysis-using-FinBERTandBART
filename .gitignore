@@ -13,8 +13,10 @@ venv/
 build/
 dist/
 
-# ---- Tests / coverage ----
+# ---- Tests / coverage / tool caches ----
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
 .coverage
 .coverage.*
 htmlcov/

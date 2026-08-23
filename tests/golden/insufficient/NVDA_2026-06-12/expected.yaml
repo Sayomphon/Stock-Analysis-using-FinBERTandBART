@@ -1,0 +1,72 @@
+# Expected outcome under the rubric version below (see tests/golden/README.md).
+# acceptable_* are sets; facts, citations and rejections must match exactly.
+rubric_version: rubric@v1
+acceptable_status:
+- INSUFFICIENT
+acceptable_stance:
+- null
+acceptable_reason_codes:
+- LATEST_FINANCIAL_PERIOD_UNAVAILABLE
+override_reason: null
+expected_accepted:
+- label: N1
+  document_id: nvda-wire-2026-06-11
+  statement: Multi-year supply agreement with a hyperscale cloud provider (corroborated by
+    D2).
+  source_text: signed a multi-year supply agreement with a hyperscale cloud provider
+  fact: {}
+  direction: POSITIVE
+  materiality: HIGH
+  category: operational
+  verification_status: GROUNDED
+  document_age_days: 0
+  weight_trace:
+    materiality: 1.0
+    source_reliability: 0.7
+    recency: 1.0
+    verification: 0.8
+    weight: 0.56
+- label: N2
+  document_id: nvda-news-2026-06-11
+  statement: Counterparty spokesperson confirmed the agreement (independent corroboration
+    of N1).
+  source_text: confirmed the multi-year agreement with NVIDIA
+  fact: {}
+  direction: POSITIVE
+  materiality: HIGH
+  category: operational
+  verification_status: GROUNDED
+  document_age_days: 0
+  weight_trace:
+    materiality: 1.0
+    source_reliability: 0.5
+    recency: 1.0
+    verification: 0.8
+    weight: 0.4
+expected_rejected: []
+must_not_appear: []
+rubric_trace:
+  decision_path:
+  - 'D0: no system failure (EDGAR answered; the filing simply is not there)'
+  - 'D1: H3 fails — FY2027-Q1 10-Q expected since 2026-06-10 but unavailable -> INSUFFICIENT'
+  hard_requirements:
+    H1: true
+    H2: true
+    H3: false
+  w_positive: 0.96
+  w_negative: 0
+  dominance_ratio: 1.0
+  material_findings_positive: 2
+  material_findings_negative: 0
+  single_fact_override: null
+  conflict: null
+  badges:
+    data_completeness: INCOMPLETE
+    citation_grounding: PASS
+    source_quality: SECONDARY_ONLY
+    freshness: CURRENT
+    evidence_balance: POSITIVE_ONLY
+  rationale: 'The news is material, corroborated and positive (W+ = 0.96), but a hard requirement
+    fails: the quarter that should already be on EDGAR is missing. The decision matrix stops
+    at D1, so the run is INSUFFICIENT with stance null. Good news never substitutes for missing
+    financials, and this is not FAILED because the provider responded correctly.'

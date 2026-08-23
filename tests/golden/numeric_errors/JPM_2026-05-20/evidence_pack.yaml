@@ -1,0 +1,103 @@
+# SYNTHETIC golden evidence pack — hand-written scenario, not market data.
+# Immutable input of one run. Edit canonical_text only together with
+# content_hash (python scripts/golden.py --hash <case_dir>).
+pack_version: 1
+instrument:
+  ticker: JPM
+  mic: XNYS
+  cik: 0000019617
+as_of: 2026-05-20 13:00:00+00:00
+market_date: 2026-05-20
+price:
+  status: OK
+  provider: synthetic_fixture
+  session_date: 2026-05-19
+  raw_close: 254.7
+  adj_close: 254.7
+  retrieved_at: 2026-05-20 12:45:00+00:00
+financials:
+  status: OK
+  provider: synthetic_fixture
+  expected_period: FY2026-Q1
+  available_period: FY2026-Q1
+  form_type: 10-Q
+  accession_no: 0001628280-26-900934
+  period_end: 2026-03-31
+  filed_at: 2026-05-01
+  filing_document_id: jpm-10q-fy2026q1
+  facts:
+  - metric: net_income
+    value: 9
+    unit: percent
+    period: FY2026-Q1
+    comparison: year_over_year
+  - metric: revenue
+    value: -2
+    unit: percent
+    period: FY2026-Q1
+    comparison: year_over_year
+  - metric: eps
+    value: 4.21
+    unit: usd
+    period: FY2026-Q1
+    comparison: absolute
+news:
+  status: OK
+  provider: synthetic_fixture
+  lookback_days: 7
+  window_start: 2026-05-13 13:00:00+00:00
+  window_end: 2026-05-20 13:00:00+00:00
+  article_count: 1
+documents:
+- document_id: jpm-10q-fy2026q1
+  label: D1
+  source_type: REGULATORY_FILING
+  provider: synthetic_fixture
+  publisher: SEC EDGAR (synthetic)
+  canonical_url: null
+  language: en
+  title: Form 10-Q (synthetic) — quarter ended 2026-03-31
+  summary: null
+  published_at: 2026-05-01 20:00:00+00:00
+  first_seen_at: 2026-05-02 06:00:00+00:00
+  retrieved_at: 2026-05-20 12:50:00+00:00
+  data_period: FY2026-Q1
+  document_version: 1
+  accession_no: 0001628280-26-900934
+  content_hash: 1591fae2bb439eaa6440751861919eaa6501390f8c5c6b2701fbb72837cfa6b8
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: ORIGINAL
+  dedup_group_id: null
+  fetch_status: OK
+  canonical_text: |
+    JPMorgan Chase & Co. — Form 10-Q for the period ended 2026-03-31 (FY2026-Q1).
+    Structured facts derived from XBRL by deterministic code; no language model involved.
+    net_income FY2026-Q1 year_over_year: +9 percent
+    revenue FY2026-Q1 year_over_year: -2 percent
+    eps FY2026-Q1 absolute: 4.21 usd
+- document_id: jpm-wire-2026-05-19
+  label: D2
+  source_type: LICENSED_NEWS
+  provider: synthetic_fixture
+  publisher: Newswire (synthetic)
+  canonical_url: null
+  language: en
+  title: JPMorgan quarter in brief (synthetic)
+  summary: null
+  published_at: 2026-05-19 12:00:00+00:00
+  first_seen_at: 2026-05-19 12:05:00+00:00
+  retrieved_at: 2026-05-20 12:50:00+00:00
+  data_period: null
+  document_version: 1
+  accession_no: null
+  content_hash: 77397fd87f649f5319a8d8eed45e5f65853d87f8286a86b4f46a6fa7d573c226
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: ORIGINAL
+  dedup_group_id: null
+  fetch_status: OK
+  canonical_text: |
+    JPMorgan said first-quarter net income rose 9% to $14.6 billion, while revenue declined 2% to $44.8 billion. Diluted earnings per share were $4.21, compared with $3.90 a year earlier. The bank raised its quarterly dividend 10% to $1.40 per share. Its CET1 ratio declined to 15.1% from 15.4% in the prior quarter.

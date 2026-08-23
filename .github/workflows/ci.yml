@@ -1,0 +1,56 @@
+# V2 quality gate (Phase 0 skeleton). Runs only the V2 packages and suites;
+# V1 tests (tests/v1) need the V1 requirements and are not part of this gate.
+# Actions are pinned to commit SHAs (AGENTS.md → CI quality gate). Resolved
+# 2026-08-23 from the tags noted in the comments.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main, v2]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: python quality gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          python-version-file: .python-version
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked --extra dev
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+      - name: mypy (V2 packages)
+        run: uv run mypy
+
+      - name: Unit, contract and golden tests with branch coverage
+        run: uv run pytest tests/unit tests/contract tests/golden --cov --cov-branch --cov-fail-under=85
+
+      - name: Golden corpus check
+        run: uv run python scripts/golden.py --check
+
+      - name: Bandit (V2 packages)
+        run: uv run bandit -q -r core scripts
+
+      - name: pip-audit (locked environment)
+        run: uv run pip-audit --skip-editable

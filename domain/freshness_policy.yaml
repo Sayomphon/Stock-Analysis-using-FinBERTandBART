@@ -1,0 +1,55 @@
+# domain/freshness_policy.yaml — hard-requirement thresholds (rubric §3 H2/H3)
+# and the freshness badge.
+#
+# Loaded by core/ (Gate, fetchers) — never copied into prompts. Values marked
+# "starting assumption" fall under decision D-009 and need owner approval.
+version: freshness_policy@v1
+rubric_version: rubric@v1
+timezone: America/New_York
+
+# H2 — price must come from the most recent completed market session.
+price:
+  max_age_sessions: 1
+  # Both MVP venues (XNAS, XNYS) follow the NYSE trading calendar.
+  trading_calendar: XNYS
+  session: { open: "09:30", close: "16:00" }
+  stale_reason_code: PRICE_STALE              # INSUFFICIENT — price exists but is too old
+  unavailable_reason_code: PRICE_UNAVAILABLE  # INSUFFICIENT — valid fetch, no price data
+  fetch_failure_reason_code: PRICE_FETCH_FAILED  # FAILED — provider/system error (D-001)
+
+# H3 — the latest financial period that should already be on EDGAR must be
+# available. "Should already be on EDGAR" is computed per instrument:
+#
+#   available_from = period_end + filing_deadline_days[filer][form] + processing_grace_days
+#   expected_period = latest fiscal period with available_from <= as_of_date
+#
+# Fiscal periods derive from universe.yaml fiscal_year_end_month. For
+# 52_53_week filers the real period end may differ from the month end by up
+# to period_end_tolerance_days; the later date is used so the rule never
+# demands a filing before its statutory deadline.
+financials:
+  filing_deadline_days:
+    large_accelerated: { quarterly: 40, annual: 60 }   # SEC Form 10-Q / 10-K deadlines
+    accelerated:       { quarterly: 40, annual: 75 }
+    non_accelerated:   { quarterly: 45, annual: 90 }
+  processing_grace_days: 5        # starting assumption — EDGAR indexing + XBRL availability
+  period_end_tolerance_days: 7    # 52_53_week filers only
+  accepted_forms: [10-Q, 10-K, 10-Q/A, 10-K/A]
+  unavailable_reason_code: LATEST_FINANCIAL_PERIOD_UNAVAILABLE  # INSUFFICIENT
+  fetch_failure_reason_code: FINANCIALS_FETCH_FAILED            # FAILED (D-001)
+
+# News is a quality signal, never a hard requirement (rubric §3).
+news:
+  lookback_days: 7
+  # A successful search that returns nothing is a valid research input and
+  # must be distinguished from a provider failure.
+  empty_search_is_valid: true
+  fetch_failure_reason_code: NEWS_FETCH_FAILED   # FAILED (D-001)
+
+# Evidence Quality badge "Freshness" (SPEC §6) — CURRENT only when every
+# source used is within its threshold; otherwise STALE. Informational only.
+badge:
+  current_requires:
+    price_within_sessions: 1
+    financials_is_latest_expected_period: true
+    news_within_days: 7

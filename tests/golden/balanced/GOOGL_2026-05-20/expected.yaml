@@ -1,0 +1,133 @@
+# Expected outcome under the rubric version below (see tests/golden/README.md).
+# acceptable_* are sets; facts, citations and rejections must match exactly.
+rubric_version: rubric@v1
+acceptable_status:
+- SUCCEEDED
+acceptable_stance:
+- NEUTRAL
+acceptable_reason_codes: []
+override_reason: null
+expected_accepted:
+- label: F1
+  document_id: googl-10q-fy2026q1
+  statement: Revenue grew 3% year over year — below the 5% materiality cutoff.
+  source_text: 'revenue FY2026-Q1 year_over_year: +3 percent'
+  fact:
+    metric: revenue
+    value: 3
+    unit: percent
+    period: FY2026-Q1
+    comparison: year_over_year
+  direction: POSITIVE
+  materiality: LOW
+  category: earnings
+  verification_status: STRUCTURED
+  document_age_days: null
+  weight_trace:
+    materiality: 0.0
+    source_reliability: 1.0
+    recency: 1.0
+    verification: 1.0
+    weight: 0.0
+- label: F2
+  document_id: googl-10q-fy2026q1
+  statement: Operating margin expanded 40 bps — below the 100 bps cutoff.
+  source_text: 'operating_margin FY2026-Q1 year_over_year: +40 bps'
+  fact:
+    metric: operating_margin
+    value: 40
+    unit: bps
+    period: FY2026-Q1
+    comparison: year_over_year
+  direction: POSITIVE
+  materiality: LOW
+  category: earnings
+  verification_status: STRUCTURED
+  document_age_days: null
+  weight_trace:
+    materiality: 0.0
+    source_reliability: 1.0
+    recency: 1.0
+    verification: 1.0
+    weight: 0.0
+- label: F3
+  document_id: googl-10q-fy2026q1
+  statement: Diluted EPS grew 4% year over year — below the 5% cutoff.
+  source_text: 'eps FY2026-Q1 year_over_year: +4 percent'
+  fact:
+    metric: eps
+    value: 4
+    unit: percent
+    period: FY2026-Q1
+    comparison: year_over_year
+  direction: POSITIVE
+  materiality: LOW
+  category: earnings
+  verification_status: STRUCTURED
+  document_age_days: null
+  weight_trace:
+    materiality: 0.0
+    source_reliability: 1.0
+    recency: 1.0
+    verification: 1.0
+    weight: 0.0
+- label: N1
+  document_id: googl-news-2026-05-18
+  statement: Passing mention in a market wrap; no company-specific information.
+  source_text: Alphabet closed little changed
+  fact: {}
+  direction: NEUTRAL
+  materiality: LOW
+  category: other
+  verification_status: GROUNDED
+  document_age_days: 1
+  weight_trace:
+    materiality: 0.0
+    source_reliability: 0.5
+    recency: 1.0
+    verification: 0.8
+    weight: 0.0
+- label: A1
+  document_id: googl-note-2026-05-19
+  statement: Analyst reiterates an unchanged view; no new data.
+  source_text: Nothing in the results changes our thesis
+  fact: {}
+  direction: NEUTRAL
+  materiality: LOW
+  category: other
+  verification_status: GROUNDED
+  document_age_days: 1
+  weight_trace:
+    materiality: 0.0
+    source_reliability: 0.35
+    recency: 1.0
+    verification: 0.8
+    weight: 0.0
+expected_rejected: []
+must_not_appear: []
+rubric_trace:
+  decision_path:
+  - 'D0: no system failure'
+  - 'D1: H1-H3 satisfied'
+  - 'D2: no conflict'
+  - 'D3: data complete but no material evidence on either side -> NEUTRAL'
+  hard_requirements:
+    H1: true
+    H2: true
+    H3: true
+  w_positive: 0.0
+  w_negative: 0
+  dominance_ratio: null
+  material_findings_positive: 0
+  material_findings_negative: 0
+  single_fact_override: null
+  conflict: null
+  badges:
+    data_completeness: COMPLETE
+    citation_grounding: PASS
+    source_quality: PRIMARY_AND_SECONDARY
+    freshness: CURRENT
+    evidence_balance: NO_MATERIAL_EVIDENCE
+  rationale: Every structured change is below its materiality cutoff and the news search returned
+    only a passing mention and an opinion. Hard requirements pass, so this is a SUCCEEDED
+    / NEUTRAL result (D3), not INSUFFICIENT — a quiet quarter is a valid conclusion.

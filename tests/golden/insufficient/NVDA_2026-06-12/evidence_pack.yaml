@@ -1,0 +1,84 @@
+# SYNTHETIC golden evidence pack — hand-written scenario, not market data.
+# Immutable input of one run. Edit canonical_text only together with
+# content_hash (python scripts/golden.py --hash <case_dir>).
+pack_version: 1
+instrument:
+  ticker: NVDA
+  mic: XNAS
+  cik: 0001045810
+as_of: 2026-06-12 13:00:00+00:00
+market_date: 2026-06-12
+price:
+  status: OK
+  provider: synthetic_fixture
+  session_date: 2026-06-11
+  raw_close: 142.9
+  adj_close: 142.9
+  retrieved_at: 2026-06-12 12:45:00+00:00
+financials:
+  status: UNAVAILABLE
+  provider: synthetic_fixture
+  expected_period: FY2027-Q1
+  available_period: FY2026
+  form_type: null
+  accession_no: null
+  period_end: 2026-04-26
+  filed_at: null
+  filing_document_id: null
+  facts: []
+news:
+  status: OK
+  provider: synthetic_fixture
+  lookback_days: 7
+  window_start: 2026-06-05 13:00:00+00:00
+  window_end: 2026-06-12 13:00:00+00:00
+  article_count: 2
+documents:
+- document_id: nvda-wire-2026-06-11
+  label: D1
+  source_type: LICENSED_NEWS
+  provider: synthetic_fixture
+  publisher: Newswire (synthetic)
+  canonical_url: null
+  language: en
+  title: NVIDIA signs multi-year supply agreement (synthetic)
+  summary: null
+  published_at: 2026-06-11 14:00:00+00:00
+  first_seen_at: 2026-06-11 14:05:00+00:00
+  retrieved_at: 2026-06-12 12:50:00+00:00
+  data_period: null
+  document_version: 1
+  accession_no: null
+  content_hash: fc94687a8a09ce608edd80016c1e80c437f1ed21de3f42c6f5e10a0ce6fa2290
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: ORIGINAL
+  dedup_group_id: null
+  fetch_status: OK
+  canonical_text: |
+    NVIDIA has signed a multi-year supply agreement with a hyperscale cloud provider covering its next generation of data-center accelerators, the company said in a statement on Thursday.
+- document_id: nvda-news-2026-06-11
+  label: D2
+  source_type: GENERAL_NEWS
+  provider: synthetic_fixture
+  publisher: Technology news site (synthetic)
+  canonical_url: null
+  language: en
+  title: Cloud provider confirms NVIDIA deal (synthetic)
+  summary: null
+  published_at: 2026-06-11 18:00:00+00:00
+  first_seen_at: 2026-06-11 18:20:00+00:00
+  retrieved_at: 2026-06-12 12:50:00+00:00
+  data_period: null
+  document_version: 1
+  accession_no: null
+  content_hash: 70b8266b92e3c1886b50b0e0368d387889de3c73565e90c33834c9f20624d03e
+  license_policy: synthetic_fixture
+  full_text_allowed: true
+  retention_days: null
+  dedup_class: INDEPENDENT
+  dedup_group_id: nvda-wire-2026-06-11
+  fetch_status: OK
+  canonical_text: |
+    A spokesperson for the cloud provider confirmed the multi-year agreement with NVIDIA but declined to disclose volumes or pricing.

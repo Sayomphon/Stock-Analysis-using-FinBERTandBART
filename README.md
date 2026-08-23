@@ -9,6 +9,22 @@ pipeline.
 > **Status:** Phase 1 complete · 84 tests passing · all Critical
 > and Major review findings resolved (see [CODE_REVIEW.md](CODE_REVIEW.md)).
 
+> **V2 in progress (branch `v2`).** V2 replaces the recommendation engine below
+> with an *Evidence-Based Equity Research Assistant*: every material claim must
+> resolve to a verified source span, and
+> **stance = "which way the verified evidence of this run leans" — not a price
+> forecast and not investment advice.** Contracts: [SPEC.md](SPEC.md),
+> [domain/stance_rubric.md](domain/stance_rubric.md), [DECISIONS.md](DECISIONS.md),
+> roadmap in [V2_IMPLEMENTATION_PLAN.md](V2_IMPLEMENTATION_PLAN.md).
+>
+> ```bash
+> uv sync --extra dev                                   # Python 3.12 venv, no Docker
+> uv run pytest tests/unit tests/contract tests/golden  # V2 suites
+> uv run python scripts/golden.py --check               # golden corpus
+> ```
+>
+> The V1 documentation below still applies to the `src/` package.
+
 ---
 
 ## Phase 1 features — "Make it credible"
@@ -169,7 +185,8 @@ A concurrency queue (`max_size=8`) is enabled so a second user clicking
 
 ```python
 from src.display import launch_widget_ui
-launch_widget_ui()         # ipywidgets form: symbol + horizon + debate toggle
+
+launch_widget_ui()  # ipywidgets form: symbol + horizon + debate toggle
 ```
 
 …or programmatically:
@@ -264,18 +281,19 @@ Available settings:
 # Install dev dependencies (pytest + everything in requirements.txt)
 pip install -r requirements-dev.txt
 
-# Run the whole suite
-pytest
+# Run the V1 suite (moved to tests/v1/ during the V2 bootstrap)
+pytest tests/v1
 
 # Run a single file or filter by name
-pytest tests/test_preprocessing.py -v
-pytest -k "aggregate_polarity"
+pytest tests/v1/test_preprocessing.py -v
+pytest tests/v1 -k "aggregate_polarity"
 ```
 
 The suite uses `monkeypatch` fixtures (`autouse=True` in
-[tests/conftest.py](tests/conftest.py)) to stub yfinance, News API, and both
+[tests/v1/conftest.py](tests/v1/conftest.py)) to stub yfinance, News API, and both
 LLM backends — every test runs **offline** with no GPU, Ollama server, or API
-keys.
+keys. V2 tests live in `tests/unit`, `tests/contract` and `tests/golden` and need
+only `uv sync --extra dev`.
 
 ---
 

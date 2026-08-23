@@ -1,0 +1,117 @@
+# domain/licensing_matrix.yaml — what may be stored, shown and kept, per provider.
+#
+# source_document.license_policy is a key into `policies` below. Fetchers,
+# repositories and the evidence API enforce these fields at their edges
+# (AGENTS.md → "Respect domain/licensing_matrix.yaml").
+#
+# review_status:
+#   CONFIRMED   — terms reviewed and recorded by the owner; may be used in
+#                 every environment listed under `environments`.
+#   UNCONFIRMED — values are conservative placeholders; the provider may be
+#                 used in development/CI only until confirmed (D-010, D-003).
+#
+# A policy with `production` in `environments` must be CONFIRMED
+# (enforced by tests/contract/test_domain_policies.py).
+version: licensing_matrix@v1
+
+policies:
+  sec_edgar:
+    provider: SEC EDGAR (XBRL companyfacts, filings)
+    data_types: [financial_statements, regulatory_filings]
+    storage_allowed: true
+    retention_days: null              # indefinite — US government work, public domain
+    full_text_allowed: true
+    stored_fields: [accession_no, form_type, period_end, filed_at, xbrl_facts, full_text]
+    commercial_display_allowed: true
+    redistribution_allowed: true
+    attribution_required: false
+    attribution_text: "Source: SEC EDGAR"
+    environments: [development, ci, production]
+    access_policy:
+      # SEC fair-access rules: declare a User-Agent with contact and stay
+      # below 10 requests/second. Enforced in fetchers/financials.py.
+      user_agent_required: true
+      max_requests_per_second: 10
+    terms_url: https://www.sec.gov/privacy#security
+    review_status: CONFIRMED
+    reviewed_on: 2026-08-23
+
+  finnhub_news:
+    provider: Finnhub company news API
+    data_types: [news]
+    storage_allowed: true
+    retention_days: 30                # placeholder until terms are confirmed
+    full_text_allowed: false          # headline + summary + url only; never scrape articles
+    stored_fields: [headline, summary, url, source, published_at]
+    commercial_display_allowed: false # placeholder — confirm before any public launch
+    redistribution_allowed: false
+    attribution_required: true
+    attribution_text: "News via Finnhub"
+    environments: [development, ci]
+    terms_url: https://finnhub.io/terms-of-service
+    review_status: UNCONFIRMED
+    reviewed_on: null
+
+  finnhub_price:
+    provider: Finnhub stock candles / quote API (production price candidate, D-003)
+    data_types: [price]
+    storage_allowed: true
+    retention_days: null
+    full_text_allowed: false
+    stored_fields: [session_date, open, high, low, close, adj_close, volume]
+    commercial_display_allowed: false # placeholder — confirm before any public launch
+    redistribution_allowed: false
+    attribution_required: true
+    attribution_text: "Market data via Finnhub"
+    environments: [development, ci]
+    terms_url: https://finnhub.io/terms-of-service
+    review_status: UNCONFIRMED
+    reviewed_on: null
+
+  yfinance:
+    provider: yfinance (unofficial Yahoo Finance scraper) — development bootstrap only
+    data_types: [price]
+    storage_allowed: true
+    retention_days: 30
+    full_text_allowed: false
+    stored_fields: [session_date, open, high, low, close, adj_close, volume]
+    commercial_display_allowed: false # personal-use terms; launch blocker R2
+    redistribution_allowed: false
+    attribution_required: true
+    attribution_text: "Development data via Yahoo Finance (unofficial)"
+    environments: [development]
+    terms_url: https://github.com/ranaroussi/yfinance#legal-stuff
+    review_status: UNCONFIRMED
+    reviewed_on: null
+
+  llm_primary:
+    provider: null                    # pending decision D-002 (single provider, single model)
+    data_types: [model_output]
+    storage_allowed: true             # typed findings/assessments only
+    retention_days: null
+    full_text_allowed: false          # never persist full prompts or raw responses
+    stored_fields: [parsed_output, model, prompt_version, tokens, cost_usd, latency_ms]
+    commercial_display_allowed: true
+    redistribution_allowed: false
+    attribution_required: false
+    attribution_text: null
+    environments: [development, ci]
+    terms_url: null
+    review_status: UNCONFIRMED
+    reviewed_on: null
+
+  synthetic_fixture:
+    provider: Hand-written test fixture (tests/golden/) — not real market data
+    data_types: [financial_statements, regulatory_filings, news, price]
+    storage_allowed: true
+    retention_days: null
+    full_text_allowed: true
+    stored_fields: [full_text]
+    commercial_display_allowed: false # never shown to end users
+    redistribution_allowed: true
+    attribution_required: false
+    attribution_text: null
+    environments: [development, ci]
+    terms_url: null
+    review_status: CONFIRMED
+    reviewed_on: 2026-08-23
