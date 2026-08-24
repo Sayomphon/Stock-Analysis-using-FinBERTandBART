@@ -50,7 +50,7 @@ jobs:
         run: uv run python scripts/golden.py --check
 
       - name: Bandit (V2 packages)
-        run: uv run bandit -q -r core infra scripts
+        run: uv run bandit -q -r core fetchers infra scripts
 
       - name: pip-audit (locked environment)
         run: uv run pip-audit --skip-editable

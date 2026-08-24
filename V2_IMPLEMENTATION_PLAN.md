@@ -1,6 +1,6 @@
 # AI-Agentic Equity Research — V2 Implementation Plan & Acceptance Checklist
 
-> สถานะ: **Week 2 delivered on branch `v2` (2026-08-24)** — DB schema/migrations/repositories ครบ, integration tests บน PostgreSQL จริง; owner ยืนยัน decisions 2026-08-24: D-001/D-004/D-005/D-009 ADOPTED, D-002 DEFERRED (ก่อน Week 4), D-007/D-008 materialized ใน migration 0002, D-010 PROVISIONAL (ห้าม production จนตรวจ Finnhub terms), D-003 ADOPTED (Finnhub; production รอตรวจ terms) — ดู `DECISIONS.md`  
+> สถานะ: **Week 3 delivered on branch `v2` (2026-08-24)** — fetchers (price/news/financials) + XBRL mapper + freshness resolver + canonical/dedup ครบ, recorded EDGAR fixtures 10/10 OK; **exit gate รอ owner audit `tests/fixtures/edgar/AUDIT.md`**; Week 2: DB schema/migrations/repositories ครบ; decisions 2026-08-24: D-001/D-004/D-005/D-009 ADOPTED, D-002 DEFERRED (ก่อน Week 4), D-007/D-008 materialized ใน migration 0002, D-010 PROVISIONAL (ห้าม production จนตรวจ Finnhub terms), D-003 ADOPTED (Finnhub; production รอตรวจ terms) — ดู `DECISIONS.md`  
 > วันที่จัดทำ: 2026-08-23  
 > Baseline commit ที่วิเคราะห์: `910afe0` (`main`)  
 > แหล่งอ้างอิงหลัก: `../AI-Agentic-Equity-Research-Redesign-v2.html`, `AGENTS.md`, โค้ดและ tests ปัจจุบัน  
@@ -562,6 +562,8 @@ Database : Neon development branch (recommended) หรือ native PostgreSQL 
 
 **Exit gate:** Financial metrics ถูกต้อง 10/10 เมื่อเทียบกับ filing fixtures ที่มนุษย์ตรวจ
 
+**สถานะ 2026-08-24: ส่งมอบครบ (exit gate รอ human audit)** — `core/freshness.py` (H2 session calendar XNYS + H3 expected-period resolver ปิดงานค้าง DOM-009; ตรวจกับตาราง filing จริงใน D-004 ทั้ง 10 ตัว), `core/canonical.py` (sanitize deterministic/idempotent + canonical rendering ของ structured facts ตาม R-007), `core/dedup.py` (DUPLICATE/SYNDICATED/INDEPENDENT ด้วย rapidfuzz), `fetchers/base.py` (typed protocols + `SafeHttpClient`: https-only/host-allowlist/no-redirect/size-time caps/rate limit + licensing gate fail-closed), `fetchers/financials.py` (EDGAR companyconcept mapper 9 metrics, pin accession/amendment, duration guard กัน YTD, form-kind pin), `fetchers/price.py` (yfinance dev-only ตาม licence — production/ci ถูกปฏิเสธ, raw/adj close + freshness status), `fetchers/news.py` (Finnhub headline/summary/url เท่านั้น, EMPTY≠FETCH_FAILED, dedup+labels, key ใน header ไม่อยู่ใน URL), `scripts/record_edgar_fixtures.py` + recorded fixtures จริงจาก EDGAR (`tests/fixtures/edgar/`, 364K, public domain) → replay offline 10/10 OK ทุก instrument ผลตรวจ: ruff/format ผ่าน · mypy strict (core+infra+fetchers) ผ่าน · unit/contract/golden **462 ผ่าน** (branch coverage 98.77%; fetchers/base+financials 100%) · integration 39 ผ่านบน PostgreSQL 17 (infra 100%) · bandit ผ่าน · pip-audit ไม่มี vulnerability · `scripts/golden.py --check` 10/10 Dependencies ใหม่: `httpx` (SSRF-guarded client), `rapidfuzz` (SPEC §8 verify stack) **ค้าง:** owner ตรวจ `tests/fixtures/edgar/AUDIT.md` เทียบ filing จริง 10/10 เพื่อปิด exit gate (`DATA-005`); read-edge licensing มากับ API Week 6–7
+
 ### Week 4 — Pass A Reader และ Verifier
 
 **Objective:** เปลี่ยน untrusted text เป็น accepted/rejected findings ที่ audit ได้
@@ -880,7 +882,7 @@ Database : Neon development branch (recommended) หรือ native PostgreSQL 
 - [x] `GOV-006` `AGENTS.md` และ `CLAUDE.md` ยัง byte-for-byte ไม่เปลี่ยน — ไม่ถูกแตะใน Week 1 (ยัง untracked ตาม baseline)
 - [ ] `GOV-007` V2 runtime ไม่มี backtest/forecast/multi-agent debate/personalization
 - [x] `GOV-008` มี automated forbidden-term scan สำหรับ V2 runtime/prompts/UI — `tests/contract/test_forbidden_terms.py` (core/, domain/*.yaml, golden); ขยายไป prompts/ และ web/ เมื่อมี
-- [ ] `GOV-009` ทุก threshold/calibrated constant มี config/version/source — *rubric/freshness thresholds อยู่ใน `domain/*.yaml` พร้อม version + D-009; verifier tunables ตามมา Week 4*
+- [ ] `GOV-009` ทุก threshold/calibrated constant มี config/version/source — *rubric/freshness thresholds อยู่ใน `domain/*.yaml` พร้อม version + D-009; dedup similarity thresholds (`core/dedup.py`), XBRL metric map + duration windows (`fetchers/financials.py`) เป็น module tunables ที่ documented เป็น starting assumptions แบบเดียวกับ D-009; verifier tunables ตามมา Week 4*
 - [ ] `GOV-010` Definition of Done ถูกใช้เป็น PR template/release gate
 
 ### B. Reproducible local environment — no Docker Desktop
@@ -906,7 +908,7 @@ Database : Neon development branch (recommended) หรือ native PostgreSQL 
 - [x] `DOM-006` dominance และ single-fact override มี test cases — golden AAPL/MSFT/PG (dominance), JNJ (override), AMZN (ratio < 0.65) + `test_rubric_decision_is_unambiguous`
 - [ ] `DOM-007` conflict C1-C4 และ corroboration rule มี test cases — *C4 (golden META) และ corroboration (`test_secondary_only_material_claims_are_corroborated`, JPM N5, WMT N1) มีแล้ว; C1/C2/C3 cases ตามมาใน Week 4–5*
 - [x] `DOM-008` `universe.yaml` มี 10 instruments พร้อม MIC/CIK — verified กับ SEC EDGAR 2026-08-23 (ตารางใน `DECISIONS.md` D-004)
-- [x] `DOM-009` `freshness_policy.yaml` รองรับ fiscal calendar/market session — deadline/grace/52-53-week tolerance + price session rule; resolver code ตามมา Week 3
+- [x] `DOM-009` `freshness_policy.yaml` รองรับ fiscal calendar/market session — deadline/grace/52-53-week tolerance + price session rule; resolver code ส่งมอบแล้ว Week 3 (`core/freshness.py` + `tests/unit/test_freshness.py`)
 - [x] `DOM-010` `licensing_matrix.yaml` ครบทุก provider — sec_edgar, finnhub_news, finnhub_price, yfinance, llm_primary, synthetic_fixture; provider ที่ `UNCONFIRMED` ถูกกันออกจาก production โดย `core/policies.py`
 
 ### D. Database และ migrations
@@ -928,19 +930,19 @@ Database : Neon development branch (recommended) หรือ native PostgreSQL 
 
 ### E. Data providers และ evidence
 
-- [ ] `DATA-001` Provider interfaces เป็น typed และ inject/mock ได้
-- [ ] `DATA-002` Exact instrument resolution ด้วย ticker+MIC
-- [ ] `DATA-003` Price มี raw/adjusted close, timestamp และ freshness status
-- [ ] `DATA-004` Latest expected financial period resolve ตาม fiscal calendar
-- [ ] `DATA-005` XBRL mapper 8-10 metrics ผ่าน human audit 10/10
-- [ ] `DATA-006` XBRL amendments/accession pinning มี tests
-- [ ] `DATA-007` News “empty successful search” แยกจาก provider failure
-- [ ] `DATA-008` Canonical source text sanitize แล้ว offsets stable
-- [ ] `DATA-009` Content hash/version ทำให้ snapshot immutable
-- [ ] `DATA-010` Dedup แยก duplicate/syndicated/independent
-- [ ] `DATA-011` Licensing/retention enforcement อยู่ที่ fetch/persist/read edges
-- [ ] `DATA-012` Production path ไม่ใช้ yfinance ก่อน closed beta
-- [ ] `DATA-013` CI tests ใช้ recorded fixtures และไม่ต้องมี network/API key
+- [x] `DATA-001` Provider interfaces เป็น typed และ inject/mock ได้ — `fetchers/base.py` (`PriceFetcher`/`NewsFetcher`/`FinancialFetcher` protocols + result containers); ทุก adapter inject transport/clock/downloader/sleep ได้ และ contract tests ทั้งหมด offline
+- [x] `DATA-002` Exact instrument resolution ด้วย ticker+MIC — `Universe.resolve` (Week 1) + `InstrumentRepository.resolve_active` (Week 2); fetchers รับ `Instrument` ที่ resolve แล้วเท่านั้น
+- [x] `DATA-003` Price มี raw/adjusted close, timestamp และ freshness status — `fetchers/price.py` + `core/freshness.py::price_status` (H2, XNYS calendar); intraday bar ของ session ที่ยังไม่ปิดถูกทิ้ง (`test_partial_session_bars_are_dropped`)
+- [x] `DATA-004` Latest expected financial period resolve ตาม fiscal calendar — `core/freshness.py::expected_financial_period` (deadline+grace+52/53-week tolerance; ปิดงานค้าง DOM-009); ตรวจตรงกับ filing จริงทั้ง 10 ตัวในตาราง D-004 (`tests/unit/test_freshness.py`)
+- [ ] `DATA-005` XBRL mapper 8-10 metrics ผ่าน human audit 10/10 — *mapper 9 metrics ส่งมอบแล้ว (`fetchers/financials.py::METRIC_CONCEPTS`); replay บน recorded EDGAR fixtures ตรง pinned expectations 10/10 (`test_snapshot_matches_the_pinned_expectation`); **รอ owner ตรวจ `tests/fixtures/edgar/AUDIT.md` เทียบ filing จริง** — ถ้าค่าไหนไม่ใช่ headline figure ให้แก้ concept order แล้ว re-record*
+- [x] `DATA-006` XBRL amendments/accession pinning มี tests — per-metric ล่าสุดตาม `(filed, accn)`; snapshot pin filing ที่ form ตรงชนิด period (10-K ที่ re-tag quarterly dividend ไม่แย่ง pin); `test_an_amendment_supersedes_the_original_filing`
+- [x] `DATA-007` News “empty successful search” แยกจาก provider failure — `NewsStatus.EMPTY` เมื่อ search สำเร็จ/ไม่มีข่าว; payload ที่ parse ไม่ได้ทั้งหมด = FETCH_FAILED (`test_all_malformed_rows_are_fetch_failed_not_empty`)
+- [x] `DATA-008` Canonical source text sanitize แล้ว offsets stable — `core/canonical.py::sanitize_text` deterministic + idempotent (fixed-point strip/unescape กัน `&lt;script&gt;` bypass); hash pin ใน `SourceDocument`
+- [x] `DATA-009` Content hash/version ทำให้ snapshot immutable — fetchers เขียน `content_hash` ของ canonical text ทุกฉบับ; `uq_document_hash_version` + idempotent persist (Week 2); news ที่ licence ห้าม full text พิสูจน์ rebuild+hash ได้ (`test_canonical_text_is_rebuildable_from_stored_fields`)
+- [x] `DATA-010` Dedup แยก duplicate/syndicated/independent — `core/dedup.py` (hash/URL → DUPLICATE, token-set ≥90 → SYNDICATED, ≥70 ต่าง publisher → INDEPENDENT; thresholds เป็น tunables แบบ D-009, recalibrate Week 5); ใช้จริงใน `fetchers/news.py`
+- [ ] `DATA-011` Licensing/retention enforcement อยู่ที่ fetch/persist/read edges — *fetch edge: `require_licence` fail-closed ทุก adapter (UNCONFIRMED ห้าม production — tests); persist edge: Week 2; **read edge มากับ evidence API Week 6–7***
+- [x] `DATA-012` Production path ไม่ใช้ yfinance ก่อน closed beta — licence `yfinance` = development เท่านั้น; constructor ปฏิเสธ ci/production (`test_yfinance_is_development_only`); production adapter มากับ Week 8
+- [x] `DATA-013` CI tests ใช้ recorded fixtures และไม่ต้องมี network/API key — `tests/fixtures/edgar/` (EDGAR จริง, trimmed, public domain; re-record ด้วย `scripts/record_edgar_fixtures.py`) + synthetic Finnhub/yfinance fakes; contract suite ทั้งหมดวิ่งบน `httpx.MockTransport`
 
 ### F. LLM boundary และ prompts
 
@@ -1023,7 +1025,7 @@ Database : Neon development branch (recommended) หรือ native PostgreSQL 
 - [ ] `SEC-003` Symbol/type/length/enum/body-size validation
 - [ ] `SEC-004` Rate limit, daily quota, concurrent-job limit
 - [ ] `SEC-005` Backend budget cap หยุด enqueue/call ก่อนเกินงบ
-- [ ] `SEC-006` SSRF-safe URL allowlist/redirect/content controls
+- [ ] `SEC-006` SSRF-safe URL allowlist/redirect/content controls — *fetch layer เสร็จ Week 3: `SafeHttpClient` (https-only, exact host allowlist, no userinfo/port/IP-literal, no redirect, content-type/size/time caps, rate limit) + tests; ส่วน API/BFF ตามมา Week 6–7*
 - [ ] `SEC-007` Secret scan และ dependency audit ใน CI
 - [ ] `SEC-008` Logs ไม่มี keys/tokens/cookies/full prompts/raw sensitive payload
 - [ ] `LIC-001` ทุก source มี license/storage/retention policy

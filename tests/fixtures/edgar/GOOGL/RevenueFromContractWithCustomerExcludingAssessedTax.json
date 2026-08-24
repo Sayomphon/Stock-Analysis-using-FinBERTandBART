@@ -1,0 +1,21 @@
+{
+ "cik": 1652044,
+ "entityName": "Alphabet Inc.",
+ "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+ "taxonomy": "us-gaap",
+ "units": {
+  "USD": [
+   {
+    "accn": "0001652044-25-000043",
+    "end": "2025-03-31",
+    "filed": "2025-04-25",
+    "form": "10-Q",
+    "fp": "Q1",
+    "frame": "CY2025Q1",
+    "fy": 2025,
+    "start": "2025-01-01",
+    "val": 90234000000
+   }
+  ]
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "cik": 19617,
+ "entityName": "JPMORGAN CHASE & CO",
+ "tag": "Revenues",
+ "taxonomy": "us-gaap",
+ "units": {
+  "USD": [
+   {
+    "accn": "0001628280-26-008131",
+    "end": "2025-12-31",
+    "filed": "2026-02-13",
+    "form": "10-K",
+    "fp": "FY",
+    "frame": "CY2025",
+    "fy": 2025,
+    "start": "2025-01-01",
+    "val": 182447000000
+   }
+  ]
+ }
+}
