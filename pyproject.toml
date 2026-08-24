@@ -11,6 +11,12 @@ requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.7,<3",
     "pyyaml>=6.0,<7",
+    # Week 2 persistence (V2_IMPLEMENTATION_PLAN.md §7, §11): typed ORM +
+    # versioned migrations on PostgreSQL. psycopg v3 is the maintained driver
+    # and the only one of the three that ships native code (binary wheel).
+    "sqlalchemy>=2.0,<3",
+    "alembic>=1.13,<2",
+    "psycopg[binary]>=3.1,<4",
 ]
 
 [project.optional-dependencies]
@@ -55,7 +61,7 @@ select = ["E", "F", "I", "B", "UP", "N", "S", "SIM", "RUF"]
 # python_version would reject the 3.12-only syntax in some installed stubs.
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["core"]
+files = ["core", "infra"]
 
 [tool.pydantic-mypy]
 init_forbid_extra = true

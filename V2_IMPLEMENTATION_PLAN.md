@@ -1,6 +1,6 @@
 # AI-Agentic Equity Research — V2 Implementation Plan & Acceptance Checklist
 
-> สถานะ: **Week 1 delivered on branch `v2` (2026-08-23)** — owner ยืนยัน decisions 2026-08-24: D-001/D-004/D-005/D-009 ADOPTED, D-002 DEFERRED (ก่อน Week 4), D-010 PROVISIONAL (ห้าม production จนตรวจ Finnhub terms) — ดู `DECISIONS.md`  
+> สถานะ: **Week 2 delivered on branch `v2` (2026-08-24)** — DB schema/migrations/repositories ครบ, integration tests บน PostgreSQL จริง; owner ยืนยัน decisions 2026-08-24: D-001/D-004/D-005/D-009 ADOPTED, D-002 DEFERRED (ก่อน Week 4), D-007/D-008 materialized ใน migration 0002, D-010 PROVISIONAL (ห้าม production จนตรวจ Finnhub terms), D-003 ADOPTED (Finnhub; production รอตรวจ terms) — ดู `DECISIONS.md`  
 > วันที่จัดทำ: 2026-08-23  
 > Baseline commit ที่วิเคราะห์: `910afe0` (`main`)  
 > แหล่งอ้างอิงหลัก: `../AI-Agentic-Equity-Research-Redesign-v2.html`, `AGENTS.md`, โค้ดและ tests ปัจจุบัน  
@@ -538,6 +538,8 @@ Database : Neon development branch (recommended) หรือ native PostgreSQL 
 
 **Exit gate:** Seed 10 instruments และ persist evidence metadata ครบ; invalid status/stance ถูก DB ปฏิเสธ
 
+**สถานะ 2026-08-24: ส่งมอบครบ** — Alembic environment (`alembic.ini`, `migrations/env.py` บังคับ `DATABASE_URL_DIRECT`), migration `0001_initial_schema` (materialize จาก approved design Appendix A) + `0002_checkpoint_and_usage` (`analysis_checkpoint` แบบ append-only พร้อม monotonic `seq`, `usage_bucket`; ปิด D-007/D-008 ตาม recommendation), `infra/{db,models,repositories}.py` (ORM mirror + repositories 8 ตัว), `scripts/seed_instruments.py` (idempotent), `scripts/dev_db.sh` (native PostgreSQL 17 ตาม D-005 fallback — ยังไม่มี Neon strings), `.env.example`, CI เพิ่ม `integration` job (postgres 17 service + `alembic upgrade head` + one-head check) ผลตรวจ: integration 39 tests ผ่านบน PostgreSQL 17.11 จริง (constraints §7.3 ครบ, downgrade→base→upgrade รอบเต็ม, ORM-vs-schema drift check), infra branch coverage 100%; ruff/format, mypy strict (core+infra), unit/contract/golden 296 ผ่าน (coverage 98.6%), bandit, pip-audit, golden 10/10 ผ่าน Exit gate พิสูจน์ด้วย `test_seed_is_idempotent_for_the_whole_universe` และ `tests/integration/test_constraints.py` **ปิดท้ายสัปดาห์:** D-003 ADOPTED (Finnhub; owner ยืนยัน 2026-08-24, production รอตรวจ terms ตาม D-010) **ยังเปิด:** resume logic ของ checkpoint มากับ pipeline Week 4–5; Neon strings ก่อนเริ่ม Week 6
+
 ### Week 3 — Provider interfaces, evidence pack และ XBRL
 
 **Objective:** ได้ trustworthy inputs โดยไม่พึ่ง LLM
@@ -874,7 +876,7 @@ Database : Neon development branch (recommended) หรือ native PostgreSQL 
 - [x] `GOV-002` สร้าง branch `v2` ใน repository เดิม — 2026-08-23 จาก `910afe0`
 - [ ] `GOV-003` Materialize `SPEC.md` จาก approved design และแก้ editorial inconsistency ผ่าน human review — *materialized แล้ว (`SPEC.md` + resolution log R-001…R-008); รอ owner review*
 - [x] `GOV-004` Materialize `domain/stance_rubric.md` และกำหนด version — `rubric@v1` + changelog; companion `source_policy@v1`
-- [ ] `GOV-005` ปิด D-001 ถึง D-006 พร้อมเจ้าของ/เหตุผล — *2026-08-24: D-001/D-004/D-005 ADOPTED, D-002 DEFERRED (ก่อน Week 4); เหลือ D-003 (Week 2) และ D-006 (Week 6)*
+- [ ] `GOV-005` ปิด D-001 ถึง D-006 พร้อมเจ้าของ/เหตุผล — *2026-08-24: D-001/D-003 (Finnhub)/D-004/D-005 ADOPTED, D-002 DEFERRED (ก่อน Week 4); เหลือ D-006 (Week 6)*
 - [x] `GOV-006` `AGENTS.md` และ `CLAUDE.md` ยัง byte-for-byte ไม่เปลี่ยน — ไม่ถูกแตะใน Week 1 (ยัง untracked ตาม baseline)
 - [ ] `GOV-007` V2 runtime ไม่มี backtest/forecast/multi-agent debate/personalization
 - [x] `GOV-008` มี automated forbidden-term scan สำหรับ V2 runtime/prompts/UI — `tests/contract/test_forbidden_terms.py` (core/, domain/*.yaml, golden); ขยายไป prompts/ และ web/ เมื่อมี
@@ -889,8 +891,8 @@ Database : Neon development branch (recommended) หรือ native PostgreSQL 
 - [ ] `ENV-004` API รัน native ด้วย Uvicorn command
 - [ ] `ENV-005` Worker รัน native เป็น process แยก
 - [ ] `ENV-006` Next.js รัน native ด้วย dev command
-- [ ] `ENV-007` Database ใช้ Neon dev branch หรือ native PostgreSQL โดยไม่พึ่ง Docker Desktop
-- [ ] `ENV-008` Alembic ใช้ direct URL; app/worker ใช้ pooled URL
+- [x] `ENV-007` Database ใช้ Neon dev branch หรือ native PostgreSQL โดยไม่พึ่ง Docker Desktop — `scripts/dev_db.sh` (PostgreSQL 17 ผ่าน Homebrew, cluster ใน `.pgdata/`, loopback เท่านั้น); Neon primary รอ connection strings จาก owner (D-005)
+- [x] `ENV-008` Alembic ใช้ direct URL; app/worker ใช้ pooled URL — `migrations/env.py` อ่าน `DATABASE_URL_DIRECT` เท่านั้น (fail closed เมื่อไม่ตั้ง), `infra/db.py` ใช้ `DATABASE_URL_POOLED`; ตัวอย่างใน `.env.example`
 - [ ] `ENV-009` Fresh-machine setup guide ผ่านการทดสอบจริง
 - [ ] `ENV-010` ไม่มี dev command ใดเรียก `docker`, `docker compose` หรือ Docker Desktop
 
@@ -909,20 +911,20 @@ Database : Neon development branch (recommended) หรือ native PostgreSQL 
 
 ### D. Database และ migrations
 
-- [ ] `DB-001` Alembic environment ใช้งาน direct connection
-- [ ] `DB-002` Initial migration สร้าง core tables ครบ
-- [ ] `DB-003` Internal instrument UUID เป็น FK ทุกจุด
-- [ ] `DB-004` Status/stance CHECK constraint ทำงานจริง
-- [ ] `DB-005` Non-success reason-code constraint ทำงานจริง
-- [ ] `DB-006` Request fingerprint unique และ deterministic
-- [ ] `DB-007` Scheduled job uniqueness ป้องกัน deploy/restart duplicate
-- [ ] `DB-008` Source raw text แยกตารางและรองรับ purge policy
-- [ ] `DB-009` Finding span/status/reject constraints ครบ
-- [ ] `DB-010` Job lease/heartbeat/retry/dead-letter fields และ indexes ครบ
-- [ ] `DB-011` Checkpoint persistence ถูก implement และ resume ได้
-- [ ] `DB-012` Usage/quota persistence รองรับหลาย app instances
-- [ ] `DB-013` Upgrade/downgrade/migration tests ผ่านบน PostgreSQL จริง
-- [ ] `DB-014` Seed instruments 10 ตัวแบบ idempotent
+- [x] `DB-001` Alembic environment ใช้งาน direct connection — `migrations/env.py` (`DATABASE_URL_DIRECT` เท่านั้น); CI ตรวจ head เดียว
+- [x] `DB-002` Initial migration สร้าง core tables ครบ — `0001_initial_schema` (7 ตาราง + 10 enums); `test_upgrade_head_creates_every_table`
+- [x] `DB-003` Internal instrument UUID เป็น FK ทุกจุด — FK ทุกตัวชี้ `instrument.id`/`run_id`/`document_id`; `job.run_id`/`analysis_checkpoint.run_id` ไม่มี FK โดยเจตนา (run row เขียนตอนจบ; comment ใน migration)
+- [x] `DB-004` Status/stance CHECK constraint ทำงานจริง — `ck_stance_only_when_succeeded`; 4 tests ใน `tests/integration/test_constraints.py` (raw SQL, bypass ORM)
+- [x] `DB-005` Non-success reason-code constraint ทำงานจริง — `ck_reason_code_required_on_non_success` + test
+- [x] `DB-006` Request fingerprint unique และ deterministic — `uq_run_fingerprint` + `AnalysisRunRepository.record` idempotent (ON CONFLICT DO NOTHING + คืน run เดิม)
+- [x] `DB-007` Scheduled job uniqueness ป้องกัน deploy/restart duplicate — partial unique `uq_job_scheduled_once` + `JobRepository.enqueue` dedup; tests ทั้ง SQL และ repository
+- [x] `DB-008` Source raw text แยกตารางและรองรับ purge policy — `source_document_raw` + `purge_after` คำนวณจาก `retention_days` ที่ persist edge; licence ไม่อนุญาต full text → ไม่เขียน raw (`test_persist_withholds_raw_text_when_licence_forbids`)
+- [x] `DB-009` Finding span/status/reject constraints ครบ — `ck_reject_reason_required`, `ck_numeric_fact_is_typed`, `uq_finding_label_per_run` + tests
+- [x] `DB-010` Job lease/heartbeat/retry/dead-letter fields และ indexes ครบ — migration 0001 (`ix_job_claim`, `ix_job_lease_expiry`); claim/lease logic มากับ `infra/queue.py` Week 6
+- [ ] `DB-011` Checkpoint persistence ถูก implement และ resume ได้ — *persistence เสร็จ: `analysis_checkpoint` append-only + `seq` monotonic, `CheckpointRepository.append/latest` + tests; "resume ได้" ต้องรอ pipeline Week 4–5*
+- [x] `DB-012` Usage/quota persistence รองรับหลาย app instances — `usage_bucket` + `UsageRepository.add_usage` (atomic UPSERT); non-negative CHECK + tests
+- [x] `DB-013` Upgrade/downgrade/migration tests ผ่านบน PostgreSQL จริง — `test_downgrade_to_base_removes_everything_then_upgrade_restores` + ORM drift check บน PostgreSQL 17.11; CI ใช้ postgres 17 service
+- [x] `DB-014` Seed instruments 10 ตัวแบบ idempotent — `scripts/seed_instruments.py`; `test_seed_is_idempotent_for_the_whole_universe` (UUID คงเดิมหลัง re-seed)
 
 ### E. Data providers และ evidence
 

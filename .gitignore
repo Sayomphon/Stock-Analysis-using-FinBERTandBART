@@ -10,6 +10,7 @@ __pycache__/
 *.egg-info/
 .venv/
 .venv-v2/
+.pgdata/
 venv/
 build/
 dist/

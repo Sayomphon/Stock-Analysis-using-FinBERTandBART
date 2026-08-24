@@ -50,7 +50,51 @@ jobs:
         run: uv run python scripts/golden.py --check
 
       - name: Bandit (V2 packages)
-        run: uv run bandit -q -r core scripts
+        run: uv run bandit -q -r core infra scripts
 
       - name: pip-audit (locked environment)
         run: uv run pip-audit --skip-editable
+
+  integration:
+    name: postgres integration gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.6-alpine
+        env:
+          POSTGRES_USER: eqr
+          POSTGRES_PASSWORD: eqr # CI service only; never a real credential
+          POSTGRES_DB: eqr_v2_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd="pg_isready -U eqr"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DATABASE_URL_DIRECT: postgresql://eqr:eqr@127.0.0.1:5432/eqr_v2_test
+      DATABASE_URL_TEST: postgresql://eqr:eqr@127.0.0.1:5432/eqr_v2_test
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          python-version-file: .python-version
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked --extra dev
+
+      - name: Alembic upgrade to head
+        run: uv run alembic upgrade head
+
+      - name: Exactly one migration head
+        run: test "$(uv run alembic heads | wc -l)" -eq 1
+
+      - name: Migration, constraint and repository tests on PostgreSQL
+        run: >
+          uv run pytest tests/integration
+          --cov=infra --cov-branch --cov-fail-under=85

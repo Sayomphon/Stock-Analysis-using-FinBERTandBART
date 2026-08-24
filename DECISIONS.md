@@ -28,9 +28,10 @@ re-derive the blast radius.
 - **Where (placeholder):** `domain/licensing_matrix.yaml` → `llm_primary` (`provider: null`, `review_status: UNCONFIRMED`, no production).
 - **Needs from owner:** vendor + model id + data-retention terms. Also decide rubric prompt language (Thai rubric as approved vs. English mirror) before Week 4.
 
-### D-003 · Production price/news providers — `OPEN`
-- **Deadline:** Week 2 · **Recommendation:** adapters from day one; licensed provider (Finnhub / Twelve Data) before Week 8; yfinance is development-only.
-- **Where (placeholder):** `licensing_matrix.yaml` → `finnhub_price`, `finnhub_news` (`UNCONFIRMED`, no production), `yfinance` (development only).
+### D-003 · Production price/news providers — `ADOPTED`
+- **Deadline:** Week 2 · **Confirmed by owner:** 2026-08-24 — **Finnhub** for production price and news; adapters from day one; yfinance stays development-only and exits before Week 8.
+- **Production still gated by D-010:** Finnhub terms (`retention_days`, `commercial_display_allowed`) must be reviewed before Week 7 UI work; until then `finnhub_price`/`finnhub_news` remain `UNCONFIRMED` and `core/policies.py` keeps them out of production.
+- **Where:** `licensing_matrix.yaml` → `finnhub_price`, `finnhub_news` (`UNCONFIRMED`, no production), `yfinance` (development only); fetcher adapters arrive in Week 3 (`fetchers/`).
 
 ### D-004 · Fixed 10-stock universe — `ADOPTED`
 - **Deadline:** Week 1 · **Adopted:** 2026-08-23 · **Confirmed by owner:** 2026-08-24 (current 10-instrument set)
@@ -57,15 +58,18 @@ re-derive the blast radius.
 ### D-005 · Local database — `ADOPTED`
 - **Deadline:** Phase 0 (first consumer: Week 2 migrations) · **Confirmed by owner:** 2026-08-24 — Neon development branch as the primary local database, native PostgreSQL (Homebrew) as the fallback. Never Docker Desktop.
 - **Still needed at Week 2 start:** the Neon project/branch connection strings (pooled + direct) as environment variables; migrations fall back to native PostgreSQL when they are absent.
+- **2026-08-24:** fallback path in use — `scripts/dev_db.sh` provisions a loopback-only PostgreSQL 17 (Homebrew) cluster in `.pgdata/` (dev + `_test` databases); switching to Neon is just setting the URLs in `.env` (names in `.env.example`).
 
 ### D-006 · Beta authentication — `OPEN`
 - **Deadline:** Week 6 · **Recommendation:** signed invite + lightweight session; no anonymous public beta.
 
 ### D-007 · Checkpoint persistence — `PROVISIONAL`
 - **Adopted:** append-only `analysis_checkpoint` table (step name, state version, attempt, state hash, timestamp). Materializes in Week 2 migration.
+- **Where (2026-08-24):** `migrations/versions/0002_checkpoint_and_usage.py` — plus a monotonic `seq` identity column, because `now()` is transaction-fixed and cannot order checkpoints written in one transaction; no FK on `run_id` (run row exists only at completion, like `job.run_id`). `infra/repositories.py::CheckpointRepository` exposes append/latest only. Tests: `tests/integration/test_repositories.py`.
 
 ### D-008 · Rate-limit storage — `PROVISIONAL`
 - **Adopted:** PostgreSQL `usage_bucket` for MVP (fewer moving parts than Redis). Materializes in Week 2.
+- **Where (2026-08-24):** `migrations/versions/0002_checkpoint_and_usage.py` (PK `(bucket_key, bucket_date)`, non-negative CHECKs); `infra/repositories.py::UsageRepository.add_usage` increments via `INSERT .. ON CONFLICT DO UPDATE` so counters stay correct across app instances.
 
 ### D-009 · Rubric thresholds and weights — `ADOPTED`
 - **Deadline:** Week 1 approve / Week 5 calibrate · **Confirmed by owner:** 2026-08-24 as the **baseline**; mandatory re-calibration against the golden corpus in Week 5 (any change bumps `source_policy@v2` / `rubric@v2`)
