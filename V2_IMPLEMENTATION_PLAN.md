@@ -1,6 +1,6 @@
 # AI-Agentic Equity Research — V2 Implementation Plan & Acceptance Checklist
 
-> สถานะ: **Week 1 delivered on branch `v2` (2026-08-23)** — Phase 0 บางส่วน + Week 1 ครบ; decision gates รอ owner ยืนยัน (ดู `DECISIONS.md`)  
+> สถานะ: **Week 1 delivered on branch `v2` (2026-08-23)** — owner ยืนยัน decisions 2026-08-24: D-001/D-004/D-005/D-009 ADOPTED, D-002 DEFERRED (ก่อน Week 4), D-010 PROVISIONAL (ห้าม production จนตรวจ Finnhub terms) — ดู `DECISIONS.md`  
 > วันที่จัดทำ: 2026-08-23  
 > Baseline commit ที่วิเคราะห์: `910afe0` (`main`)  
 > แหล่งอ้างอิงหลัก: `../AI-Agentic-Equity-Research-Redesign-v2.html`, `AGENTS.md`, โค้ดและ tests ปัจจุบัน  
@@ -515,7 +515,7 @@ Database : Neon development branch (recommended) หรือ native PostgreSQL 
 
 **Exit gate:** มนุษย์ใช้ rubric ตัดสิน 10 เคสได้โดยไม่ต้องเดากติกาเพิ่ม
 
-**สถานะ 2026-08-23: ส่งมอบครบ** — `SPEC.md`, `domain/stance_rubric.md` (`rubric@v1`), `domain/{source_policy,freshness_policy,licensing_matrix,universe}.yaml`, Pydantic models `core/models.py` + loaders `core/policies.py` + golden schema `core/golden.py`, golden 10 เคส (synthetic) ใน `tests/golden/` ครอบคลุม complete_positive ×2 · complete_negative ×2 · balanced ×2 · insufficient · conflicting · numeric_errors · injection Exit gate พิสูจน์ด้วย `tests/golden/test_golden_cases.py::test_rubric_decision_is_unambiguous` (replay decision matrix D0–D6 จาก trace ของทุกเคสตกใน acceptable set) ผลตรวจ: ruff/format ผ่าน · mypy strict ผ่าน · 296 tests ผ่าน · branch coverage 98.6% · bandit ผ่าน · pip-audit (locked set) ไม่มี vulnerability · `scripts/golden.py --check` 10/10 Universe ยืนยันกับ SEC EDGAR (XOM ถูกตัดเพราะ CIK แตก → ใช้ PG; WMT อยู่ XNAS) **รอ owner:** approve thresholds/materiality scale (D-009), D-002, D-010 (Finnhub terms)
+**สถานะ 2026-08-23: ส่งมอบครบ** — `SPEC.md`, `domain/stance_rubric.md` (`rubric@v1`), `domain/{source_policy,freshness_policy,licensing_matrix,universe}.yaml`, Pydantic models `core/models.py` + loaders `core/policies.py` + golden schema `core/golden.py`, golden 10 เคส (synthetic) ใน `tests/golden/` ครอบคลุม complete_positive ×2 · complete_negative ×2 · balanced ×2 · insufficient · conflicting · numeric_errors · injection Exit gate พิสูจน์ด้วย `tests/golden/test_golden_cases.py::test_rubric_decision_is_unambiguous` (replay decision matrix D0–D6 จาก trace ของทุกเคสตกใน acceptable set) ผลตรวจ: ruff/format ผ่าน · mypy strict ผ่าน · 296 tests ผ่าน · branch coverage 98.6% · bandit ผ่าน · pip-audit (locked set) ไม่มี vulnerability · `scripts/golden.py --check` 10/10 Universe ยืนยันกับ SEC EDGAR (XOM ถูกตัดเพราะ CIK แตก → ใช้ PG; WMT อยู่ XNAS) **Owner ยืนยันแล้ว (2026-08-24):** D-009 thresholds/materiality เป็น baseline (re-calibrate Week 5); D-002 DEFERRED ก่อน Week 4; D-010 ยังห้าม production จนตรวจ Finnhub terms
 
 ### Week 2 — PostgreSQL, migrations และ evidence persistence
 
@@ -870,11 +870,11 @@ Database : Neon development branch (recommended) หรือ native PostgreSQL 
 
 ### A. Governance และ scope
 
-- [ ] `GOV-001` สร้าง/tag V1 baseline โดยไม่แก้ history
+- [x] `GOV-001` สร้าง/tag V1 baseline โดยไม่แก้ history — annotated tag `v1-gemma-local` ที่ `910afe0` (owner อนุมัติ 2026-08-24), push แล้ว
 - [x] `GOV-002` สร้าง branch `v2` ใน repository เดิม — 2026-08-23 จาก `910afe0`
 - [ ] `GOV-003` Materialize `SPEC.md` จาก approved design และแก้ editorial inconsistency ผ่าน human review — *materialized แล้ว (`SPEC.md` + resolution log R-001…R-008); รอ owner review*
 - [x] `GOV-004` Materialize `domain/stance_rubric.md` และกำหนด version — `rubric@v1` + changelog; companion `source_policy@v1`
-- [ ] `GOV-005` ปิด D-001 ถึง D-006 พร้อมเจ้าของ/เหตุผล — *`DECISIONS.md`: D-001/D-004 PROVISIONAL, D-002/D-003/D-005/D-006 OPEN รอ owner*
+- [ ] `GOV-005` ปิด D-001 ถึง D-006 พร้อมเจ้าของ/เหตุผล — *2026-08-24: D-001/D-004/D-005 ADOPTED, D-002 DEFERRED (ก่อน Week 4); เหลือ D-003 (Week 2) และ D-006 (Week 6)*
 - [x] `GOV-006` `AGENTS.md` และ `CLAUDE.md` ยัง byte-for-byte ไม่เปลี่ยน — ไม่ถูกแตะใน Week 1 (ยัง untracked ตาม baseline)
 - [ ] `GOV-007` V2 runtime ไม่มี backtest/forecast/multi-agent debate/personalization
 - [x] `GOV-008` มี automated forbidden-term scan สำหรับ V2 runtime/prompts/UI — `tests/contract/test_forbidden_terms.py` (core/, domain/*.yaml, golden); ขยายไป prompts/ และ web/ เมื่อมี
@@ -899,7 +899,7 @@ Database : Neon development branch (recommended) หรือ native PostgreSQL 
 - [x] `DOM-001` `analysis_status` enum ครบ 3 ค่า — `core.models.AnalysisStatus`; `tests/unit/test_models.py`
 - [x] `DOM-002` `stance` enum ครบ 3 ค่าและ nullable ตาม contract — `core.models.AnalysisOutcome` validator; `TestAnalysisOutcome`
 - [x] `DOM-003` reason codes แยก research insufficiency จาก system failure — `REASON_CODE_STATUS` + `test_provider_failure_cannot_be_disguised_as_insufficient` (D-001)
-- [ ] `DOM-004` materiality categories และ thresholds ถูก approve — *กำหนดแล้วใน rubric §4.1 + `source_policy.yaml` (HIGH/MEDIUM/LOW = 1.0/0.6/0); รอ owner approve (D-009)*
+- [x] `DOM-004` materiality categories และ thresholds ถูก approve — owner ยืนยัน 2026-08-24 เป็น baseline (D-009 ADOPTED); re-calibrate กับ golden ใน Week 5
 - [x] `DOM-005` source reliability/recency/verification weights ถูก version — `source_policy@v1`; `tests/contract/test_domain_policies.py::TestSourcePolicy`
 - [x] `DOM-006` dominance และ single-fact override มี test cases — golden AAPL/MSFT/PG (dominance), JNJ (override), AMZN (ratio < 0.65) + `test_rubric_decision_is_unambiguous`
 - [ ] `DOM-007` conflict C1-C4 และ corroboration rule มี test cases — *C4 (golden META) และ corroboration (`test_secondary_only_material_claims_are_corroborated`, JPM N5, WMT N1) มีแล้ว; C1/C2/C3 cases ตามมาใน Week 4–5*

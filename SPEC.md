@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Spec version | v2.0 (materialized 2026-08-23 from `../AI-Agentic-Equity-Research-Redesign-v2.html`) |
-| Status | Approved design; editorial conflicts resolved per `DECISIONS.md` (R-001…R-008). Provisional decisions await owner sign-off |
+| Status | Approved design; editorial conflicts resolved per `DECISIONS.md` (R-001…R-008). D-001/D-004/D-005/D-009 adopted by owner 2026-08-24; D-002 deferred to before Week 4 |
 | Repo | `AI-Agentic-Equity-Research` — branch `v2` |
 | Constraint | 1 developer · part-time · < 1,500 THB/เดือน · closed beta ภายใน 10 สัปดาห์ · local dev ไม่ใช้ Docker Desktop |
 | Companion contracts | `domain/stance_rubric.md` · `domain/*.yaml` · `core/models.py` · `V2_IMPLEMENTATION_PLAN.md` · `DECISIONS.md` |
@@ -59,7 +59,7 @@ GOV-008: มี automated scan คำต้องห้ามใน runtime code
 ### 1.5 MVP Boundary
 
 - Universe: 10 หุ้น US ตาม `domain/universe.yaml` (D-004, verified กับ SEC EDGAR 2026-08-23)
-- LLM: provider เดียว โมเดลเดียว ทั้ง Pass A และ Pass B (คนละ prompt) — ยังไม่ทำ model routing (D-002 รอตัดสิน)
+- LLM: provider เดียว โมเดลเดียว ทั้ง Pass A และ Pass B (คนละ prompt) — ยังไม่ทำ model routing (D-002 DEFERRED — owner ตัดสินก่อนเริ่ม Week 4)
 - ไม่มี provider สำรอง · ไม่มี Pass C ก่อน beta · ไม่มี pgvector
 
 ## 2. เกณฑ์ความสำเร็จ

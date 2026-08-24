@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Version | `rubric@v1` |
-| Status | Materialized from approved design v2.0 — **รอ owner approve** (D-001, D-009) |
+| Status | Approved baseline — owner ยืนยัน D-001/D-009 เมื่อ 2026-08-24; thresholds ต้อง re-calibrate กับ golden corpus ใน Week 5 |
 | Machine-readable companion | `domain/source_policy.yaml` (`source_policy@v1`), `domain/freshness_policy.yaml` (`freshness_policy@v1`) |
 | Runtime | ไฟล์นี้ถูก prompt loader อ่านเข้า system prompt ของ Pass B ทั้งฉบับ ห้าม copy ข้อความไปแปะใน `.py` |
 

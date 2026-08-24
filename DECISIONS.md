@@ -8,21 +8,22 @@ Owner of every decision: project owner (SayomphonK). Status values:
   *Where*. **Reversal is cheap now and expensive later** — please confirm or
   overturn before Week 2 starts.
 - `ADOPTED` — confirmed by the owner.
+- `DEFERRED` — explicitly postponed by the owner to a stated deadline.
 
 Every entry states what changes if the decision is reversed, so nobody has to
 re-derive the blast radius.
 
 ## Decision gates (D-xxx)
 
-### D-001 · Provider/system error = FAILED, never INSUFFICIENT — `PROVISIONAL`
-- **Deadline:** Phase 0 · **Adopted:** 2026-08-23 (governance in `AGENTS.md` is explicit; the rubric table in the HTML was the outlier)
+### D-001 · Provider/system error = FAILED, never INSUFFICIENT — `ADOPTED`
+- **Deadline:** Phase 0 · **Adopted:** 2026-08-23 · **Confirmed by owner:** 2026-08-24 (governance in `AGENTS.md` is explicit; the rubric table in the HTML was the outlier)
 - **Rule:** a provider or model failure (timeout, 5xx, malformed payload, schema failure after bounded retry) is `FAILED` with a `*_FETCH_FAILED` / `LLM_*` / `PIPELINE_ERROR` code. Data that a healthy provider confirms does not exist (no filing for the expected period, no price for the session) is `INSUFFICIENT`.
 - **New reason codes:** `PRICE_FETCH_FAILED`, `FINANCIALS_FETCH_FAILED` (searched the design first: only `NEWS_FETCH_FAILED` existed and it was mis-classed). `NEWS_FETCH_FAILED` moves from INSUFFICIENT to FAILED.
 - **Where:** `core/models.py` (`REASON_CODE_STATUS`), `domain/stance_rubric.md` §3/§6, `domain/freshness_policy.yaml`, `tests/unit/test_models.py::test_provider_failure_cannot_be_disguised_as_insufficient`
 - **If reversed:** change the mapping in one dict, the rubric table and the two yaml reason-code fields; the regression test flips.
 
-### D-002 · LLM provider/model for hosted V2 — `OPEN`
-- **Deadline:** Week 1 (no Week 1 artefact depends on it; first consumer is Pass A in Week 4)
+### D-002 · LLM provider/model for hosted V2 — `DEFERRED`
+- **Deadline:** owner decision **before Week 4 starts** (deferred from Week 1 on 2026-08-24; first consumer is Pass A in Week 4)
 - **Recommendation:** one provider, one model for Pass A and Pass B; choose on structured-output reliability, data-retention policy, cost and a Thai/English eval.
 - **Where (placeholder):** `domain/licensing_matrix.yaml` → `llm_primary` (`provider: null`, `review_status: UNCONFIRMED`, no production).
 - **Needs from owner:** vendor + model id + data-retention terms. Also decide rubric prompt language (Thai rubric as approved vs. English mirror) before Week 4.
@@ -31,8 +32,8 @@ re-derive the blast radius.
 - **Deadline:** Week 2 · **Recommendation:** adapters from day one; licensed provider (Finnhub / Twelve Data) before Week 8; yfinance is development-only.
 - **Where (placeholder):** `licensing_matrix.yaml` → `finnhub_price`, `finnhub_news` (`UNCONFIRMED`, no production), `yfinance` (development only).
 
-### D-004 · Fixed 10-stock universe — `PROVISIONAL`
-- **Deadline:** Week 1 · **Adopted:** 2026-08-23
+### D-004 · Fixed 10-stock universe — `ADOPTED`
+- **Deadline:** Week 1 · **Adopted:** 2026-08-23 · **Confirmed by owner:** 2026-08-24 (current 10-instrument set)
 - **Universe:** AAPL, MSFT, NVDA, AMZN, GOOGL, META, WMT (XNAS) · JPM, JNJ, PG (XNYS)
 - **Evidence (SEC EDGAR `company_tickers.json` + `submissions/CIK##########.json`, fetched 2026-08-23):**
 
@@ -53,9 +54,9 @@ re-derive the blast radius.
 - **Where:** `domain/universe.yaml`, `tests/contract/test_domain_policies.py::TestUniverse`
 - **If reversed:** edit one yaml row; golden cases for that ticker need a new case id.
 
-### D-005 · Local database — `OPEN`
-- **Deadline:** Phase 0 (first consumer: Week 2 migrations) · **Recommendation:** Neon development branch by default; native PostgreSQL (Homebrew) as the offline option. Never Docker Desktop.
-- **Needs from owner:** Neon project/branch or "native only".
+### D-005 · Local database — `ADOPTED`
+- **Deadline:** Phase 0 (first consumer: Week 2 migrations) · **Confirmed by owner:** 2026-08-24 — Neon development branch as the primary local database, native PostgreSQL (Homebrew) as the fallback. Never Docker Desktop.
+- **Still needed at Week 2 start:** the Neon project/branch connection strings (pooled + direct) as environment variables; migrations fall back to native PostgreSQL when they are absent.
 
 ### D-006 · Beta authentication — `OPEN`
 - **Deadline:** Week 6 · **Recommendation:** signed invite + lightweight session; no anonymous public beta.
@@ -66,8 +67,8 @@ re-derive the blast radius.
 ### D-008 · Rate-limit storage — `PROVISIONAL`
 - **Adopted:** PostgreSQL `usage_bucket` for MVP (fewer moving parts than Redis). Materializes in Week 2.
 
-### D-009 · Rubric thresholds and weights — `PROVISIONAL`
-- **Deadline:** Week 1 approve / Week 5 calibrate
+### D-009 · Rubric thresholds and weights — `ADOPTED`
+- **Deadline:** Week 1 approve / Week 5 calibrate · **Confirmed by owner:** 2026-08-24 as the **baseline**; mandatory re-calibration against the golden corpus in Week 5 (any change bumps `source_policy@v2` / `rubric@v2`)
 - **Values adopted as starting assumptions** (all in `domain/source_policy.yaml` / `domain/freshness_policy.yaml`):
   - dominance ratio 0.65; ≥1 material finding on the dominant side
   - materiality HIGH/MEDIUM/LOW = 1.0 / 0.6 / 0.0 (**new** — the design used an enum in the DB but a bare number in the formula; R-007)
@@ -80,7 +81,7 @@ re-derive the blast radius.
 - **Where:** yaml files above, `domain/stance_rubric.md` §4–§5, 10 golden cases in `tests/golden/`.
 - **If changed:** bump `source_policy@v2` / `rubric@v2`, re-run `pytest tests/golden` — the traces recompute and any case that flips must be re-reviewed, not silently re-labelled.
 
-### D-010 · Raw source retention per provider — `PROVISIONAL`
+### D-010 · Raw source retention per provider — `PROVISIONAL` (kept by owner 2026-08-24: **no production use until Finnhub terms are reviewed**)
 - **Adopted (placeholders, conservative):** SEC EDGAR indefinite (public domain); Finnhub news 30 days, headline/summary/url only; yfinance 30 days, development only; LLM: parsed output only, never prompts/raw responses; synthetic fixtures indefinite.
 - **Where:** `domain/licensing_matrix.yaml` (`review_status` marks what is still unconfirmed; production requires `CONFIRMED` — enforced by `core/policies.py`).
 - **Needs from owner:** confirm Finnhub terms (`retention_days`, `commercial_display_allowed`) before Week 7 UI work.
